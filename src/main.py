@@ -90,6 +90,9 @@ def main():
     nbWalls = len(walls[0])
     assert len(walls[0])==len(walls[1]) # les 2 joueurs doivent avoir le mm nombre de murs
     
+    print("allWalls")
+    print(len(walls[0]))
+    print()
     #-------------------------------
     # Fonctions permettant de récupérer les listes des coordonnées
     # d'un ensemble d'objets murs ou joueurs
@@ -142,8 +145,23 @@ def main():
         row,col = pos
         # une position legale est dans la carte et pas sur un mur deja pose ni sur un joueur
         # attention: pas de test ici qu'il reste un chemin vers l'objectif
-        return ((pos not in wallStates(allWalls)) and (pos not in playerStates(players)) and row>lMin and row<lMax-1 and col>=cMin and col<cMax)
-    
+        allWalls = walls[0]+walls[1]
+        legal = ((pos not in wallStates(allWalls)) and (pos not in playerStates(players)) and row>lMin and row<lMax-1 and col>=cMin and col<cMax)
+        if legal == False:
+            return False
+
+        x_prec,y_prec = walls[joueur_tour][index_walls_players[joueur_tour]].get_rowcol()
+        walls[joueur_tour][index_walls_players[joueur_tour]].set_rowcol(row,col)
+        path0 = find_shortest_path_to_objective(0)
+        path1 = find_shortest_path_to_objective(1)
+        walls[joueur_tour][index_walls_players[joueur_tour]].set_rowcol(x_prec,y_prec)
+
+        print(f"{len(path0)} {len(path1)}")
+        if len(path0) == 0 or len(path1) == 0:
+            return False
+
+        return True
+
     def draw_random_wall_location():
         # tire au hasard un couple de position permettant de placer un mur
         while True:
@@ -161,63 +179,108 @@ def main():
     #-------------------------------
                     
                      
-    for i in range(0,len(walls[0]),2): 
-        ((x1,y1),(x2,y2)) = draw_random_wall_location()
-        walls[0][i].set_rowcol(x1,y1)
-        walls[0][i+1].set_rowcol(x2,y2)
-        game.mainiteration()
+    # for i in range(0,len(walls[0]),2): 
+    #     ((x1,y1),(x2,y2)) = draw_random_wall_location()
+    #     walls[0][i].set_rowcol(x1,y1)
+    #     walls[0][i+1].set_rowcol(x2,y2)
+    #     game.mainiteration()
 
-   
     
     #-------------------------------
     # calcul A* pour le joueur 1
     #-------------------------------
     
 
-    
-    g =np.ones((nbLignes,nbCols),dtype=bool)  # une matrice remplie par defaut a True  
-    for w in wallStates(allWalls):            # on met False quand murs
-        g[w]=False
-    for i in range(nbLignes):                 # on exclut aussi les bordures du plateau
-        g[0][i]=False
-        g[1][i]=False
-        g[nbLignes-1][i]=False
-        g[nbLignes-2][i]=False
-        g[i][0]=False
-        g[i][1]=False
-        g[i][nbLignes-1]=False
-        g[i][nbLignes-2]=False
-    p = ProblemeGrid2D(initStates[1],objectifs[1],g,'manhattan')
-    path = probleme.astar(p,verbose=False)
-    print ("Chemin trouvé:", path)
+    def find_shortest_path_to_objective(joueur_tour):
+        #recalcule la position et l'objectif des joueurs
+        initStates = [o.get_rowcol() for o in players]
+        ligneObjectif = (initStates[1][0],initStates[0][0]) # chaque joueur cherche a atteindre la ligne ou est place l'autre 
+        allObjectifs = ([(ligneObjectif[0],i) for i in range(cMin,cMax)],[(ligneObjectif[1],i) for i in range(cMin,cMax)])
+        objectifs =  (allObjectifs[0][random.randint(cMin,cMax-3)], allObjectifs[1][random.randint(cMin,cMax-3)])
+        
+        allWalls = walls[0]+walls[1]
+
+        g = np.ones((nbLignes,nbCols),dtype=bool)  # une matrice remplie par defaut a True  
+        for w in wallStates(allWalls):            # on met False quand murs
+            g[w]=False
+        for i in range(nbLignes):                 # on exclut aussi les bordures du plateau
+            g[0][i]=False
+            g[1][i]=False
+            g[nbLignes-1][i]=False
+            g[nbLignes-2][i]=False
+            g[i][0]=False
+            g[i][1]=False
+            g[i][nbLignes-1]=False
+            g[i][nbLignes-2]=False
+        p = ProblemeGrid2D(initStates[joueur_tour],objectifs[joueur_tour],g,'manhattan')
+        path = probleme.astar(p,verbose=False)
+        # print ("Chemin trouvé:", path)
+        return path
         
     
     #-------------------------------
     # Boucle principale de déplacements 
     #-------------------------------
+
+    #indices pour garder en mémoire quels murs ont déjà été posés
+    index_walls_players = [0,0]
+
+    #Choix du premier à jouer
+    joueur_tour = random.randint(0,1)
     
             
     posPlayers = initStates
 
     for i in range(iterations):
         
-        # on fait bouger le joueur 1 jusqu'à son but
-        # en suivant le chemin trouve avec A* 
-        
-        row,col = path[i]
-        posPlayers[1]=(row,col)
-        players[1].set_rowcol(row,col)
-        print ("pos joueur 1:", row,col)
-        if (row,col) == objectifs[1]:
-            print("le joueur 1 a atteint son but!")
-            break
-        
-        # mise à jour du pleateau de jeu
-        game.mainiteration()
+        mur_ou_deplacement = random.randint(1,2)
+        # print(mur_ou_deplacement)
+        #le joueur choisit de placer un mur
+        if (mur_ou_deplacement == 1 and index_walls_players[joueur_tour] < len(walls[joueur_tour])) :
+            ((x1,y1),(x2,y2)) = draw_random_wall_location()
+            walls[joueur_tour][index_walls_players[joueur_tour]].set_rowcol(x1,y1)
+            walls[joueur_tour][index_walls_players[joueur_tour]+1].set_rowcol(x2,y2)
+            index_walls_players[joueur_tour] += 2
 
-                
-        
-            
+            game.mainiteration()
+
+            if joueur_tour == 0 :
+                joueur_tour = 1
+            else :
+                joueur_tour = 0
+
+        #le joueur se déplace vers son objectif
+        else :
+
+            path = find_shortest_path_to_objective(joueur_tour)
+
+            # print()
+            # print(initStates[joueur_tour])
+            # print(path[0])
+            # print()
+            # on fait bouger le joueur 1 jusqu'à son but
+            # en suivant le chemin trouve avec A* 
+            try:
+                row,col = path[1]
+                posPlayers[1]=(row,col) #SERT A RIEN ?
+                players[joueur_tour].set_rowcol(row,col)
+                # print ("pos joueur 1:", row,col)
+                if (row,col) == objectifs[joueur_tour]:
+                    print(f"le joueur {joueur_tour} a atteint son but!")
+                    break 
+
+                # mise à jour du pleateau de jeu
+                game.mainiteration()
+
+                if joueur_tour == 0 :
+                    joueur_tour = 1
+                else :
+                    joueur_tour = 0
+            except:
+                print("path probleme")
+                print(path)
+                break
+
     
     pygame.quit()
     
