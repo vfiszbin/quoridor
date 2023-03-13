@@ -23,12 +23,6 @@ from search.grid2D import ProblemeGrid2D
 from search import probleme
 
 
-
-
-
-
-
-
 # ---- ---- ---- ---- ---- ----
 # ---- Main                ----
 # ---- ---- ---- ---- ---- ----
@@ -159,6 +153,7 @@ def main():
         path1 = find_shortest_path_to_objective(1)
 
         if path0[-1] != objectifs[0] or path1[-1] != objectifs[1]:
+            #supprime directement le mur temporaire si l'emplacement est illégal
             index_walls_players[joueur_tour] -= 1
             walls[joueur_tour][index_walls_players[joueur_tour]].set_rowcol(x_prec,y_prec)
             return False
@@ -166,38 +161,32 @@ def main():
         return True
     
 
-    def draw_random_wall_location():
+    def find_random_wall_location():
         # tire au hasard un couple de position permettant de placer un mur
         while True:
             #tire aléatoirement des coordonnées
             random_loc = (random.randint(lMin,lMax),random.randint(cMin,cMax))
-
+            x_prec1,y_prec1 = walls[joueur_tour][index_walls_players[joueur_tour]].get_rowcol() #sauvegarde les coordonnées précédentes du mur pour le remettre à sa place
             if legal_wall_position(random_loc):  
                 inc_pos =[(0,1),(0,-1),(1,0),(-1,0)] 
                 random.shuffle(inc_pos)
                 for w in inc_pos:
                     #tire aléatoirement des coordonnées adjacentes au premier morceau de mur
                     random_loc_bis = (random_loc[0] + w[0],random_loc[1]+w[1])
+                    x_prec2,y_prec2 = walls[joueur_tour][index_walls_players[joueur_tour]].get_rowcol()
 
                     if legal_wall_position(random_loc_bis):
-                        #le mur est déjà placé, ses coordonnées sont renvoyées
-                        return(random_loc,random_loc_bis)            
-        
-
-    #-------------------------------
-    # Le joueur 0 place tous les murs au hasard
-    #-------------------------------
-                    
-                     
-    # for i in range(0,len(walls[0]),2): 
-    #     ((x1,y1),(x2,y2)) = draw_random_wall_location()
-    #     walls[0][i].set_rowcol(x1,y1)
-    #     walls[0][i+1].set_rowcol(x2,y2)
-    #     game.mainiteration()
+                        #supprimme les murs temporaires
+                        index_walls_players[joueur_tour] -= 1
+                        walls[joueur_tour][index_walls_players[joueur_tour]].set_rowcol(x_prec2,y_prec2)
+                        index_walls_players[joueur_tour] -= 1
+                        walls[joueur_tour][index_walls_players[joueur_tour]].set_rowcol(x_prec1,y_prec1)
+                        #retourne les coordonnées possibles pour placer un mur
+                        return(random_loc,random_loc_bis)
 
     
     #-------------------------------
-    # calcul A* pour le joueur 1
+    # Trouve le plus court chemin vers l'objectif avec A*
     #-------------------------------
     
 
@@ -217,10 +206,30 @@ def main():
         p = ProblemeGrid2D(posPlayers[joueur_tour], objectifs[joueur_tour], g, 'manhattan')
         path = probleme.astar(p,verbose=False)
         return path
+    
+    #-------------------------------
+    # Stratégies
+    #-------------------------------
+
+    def random_strat():
+        mur_ou_deplacement = random.randint(1,2)
+        #le joueur choisit de placer un mur
+        if (mur_ou_deplacement == 1 and index_walls_players[joueur_tour] < (len(walls[joueur_tour]) - 1)) :
+            return ("wall", find_random_wall_location())
+
+        #le joueur se déplace vers son objectif
+        else :
+
+            path = find_shortest_path_to_objective(joueur_tour)
+
+            # on fait bouger le joueur 1 d'une case vers son objectif
+            # en suivant le chemin trouve avec A* 
+            row,col = path[1]
+            return ("move", (row,col))
         
     
     #-------------------------------
-    # Boucle principale de déplacements 
+    # Boucle principale des actions 
     #-------------------------------
 
     #indices pour garder en mémoire quels murs ont déjà été posés
@@ -233,33 +242,18 @@ def main():
 
     for i in range(iterations):
         
-        mur_ou_deplacement = random.randint(1,2)
-        #le joueur choisit de placer un mur
-        if (mur_ou_deplacement == 1 and index_walls_players[joueur_tour] < (len(walls[joueur_tour]) - 1)) :
-            ((x1,y1),(x2,y2)) = draw_random_wall_location()
-            # walls[joueur_tour][index_walls_players[joueur_tour]].set_rowcol(x1,y1)
-            # walls[joueur_tour][index_walls_players[joueur_tour]+1].set_rowcol(x2,y2)
-            # index_walls_players[joueur_tour] += 2
+        decision, coords = random_strat()
 
-            game.mainiteration() #mise à jour du plateau de jeu
+        if decision == "wall":
+            ((x1,y1),(x2,y2)) = coords
+            walls[joueur_tour][index_walls_players[joueur_tour]].set_rowcol(x1,y1)
+            walls[joueur_tour][index_walls_players[joueur_tour]+1].set_rowcol(x2,y2)
+            index_walls_players[joueur_tour] += 2
 
-            if joueur_tour == 0 :
-                joueur_tour = 1
-            else :
-                joueur_tour = 0
-
-        #le joueur se déplace vers son objectif
-        else :
-
-            path = find_shortest_path_to_objective(joueur_tour)
-
-            # on fait bouger le joueur 1 d'une case vers son objectif
-            # en suivant le chemin trouve avec A* 
-            row,col = path[1]
+        elif decision == "move" :
+            row,col = coords
             posPlayers[joueur_tour]=(row,col) #mise a jour de la position du joueur
             players[joueur_tour].set_rowcol(row,col)
-
-            game.mainiteration() # mise à jour du plateau de jeu
 
             #vérifie si le joueur a atteint sa case objectif
             if (row,col) == objectifs[joueur_tour]:
@@ -267,12 +261,12 @@ def main():
                 break 
 
 
-            if joueur_tour == 0 :
-                joueur_tour = 1
-            else :
-                joueur_tour = 0
+        game.mainiteration() # mise à jour du plateau de jeu
 
-
+        if joueur_tour == 0 :
+            joueur_tour = 1
+        else :
+            joueur_tour = 0
     
     pygame.quit()
     
