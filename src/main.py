@@ -22,6 +22,8 @@ import pySpriteWorld.glo
 from search.grid2D import ProblemeGrid2D
 from search import probleme
 
+from utils import genere_match
+
 
 # ---- ---- ---- ---- ---- ----
 # ---- Main                ----
@@ -80,14 +82,11 @@ def main():
     # sur le layer ramassable    
     walls = [[],[]]
     walls[0] = [o for o in game.layers['ramassable'] if (o.get_rowcol()[0] == 0 or o.get_rowcol()[0] == 1)]  
-    walls[1] = [o for o in game.layers['ramassable'] if (o.get_rowcol()[0] == nbLignes-2 or o.get_rowcol()[0] == nbLignes-1)]  
-    allWalls = walls[0]+walls[1]
+    walls[1] = [o for o in game.layers['ramassable'] if (o.get_rowcol()[0] == nbLignes-2 or o.get_rowcol()[0] == nbLignes-1)]
+    allWalls = walls[0] + walls[1]
     nbWalls = len(walls[0])
     assert len(walls[0])==len(walls[1]) # les 2 joueurs doivent avoir le mm nombre de murs
     
-    print("allWalls")
-    print(len(walls[0]))
-    print()
     #-------------------------------
     # Fonctions permettant de récupérer les listes des coordonnées
     # d'un ensemble d'objets murs ou joueurs
@@ -212,6 +211,7 @@ def main():
     #-------------------------------
 
     def random_strat():
+        '''Choisit aléatoirement s'il doit placer à mur (position aléatoire) ou avancer vers l'objectif'''
         mur_ou_deplacement = random.randint(1,2)
         #le joueur choisit de placer un mur
         if (mur_ou_deplacement == 1 and index_walls_players[joueur_tour] < (len(walls[joueur_tour]) - 1)) :
@@ -226,47 +226,111 @@ def main():
             # en suivant le chemin trouve avec A* 
             row,col = path[1]
             return ("move", (row,col))
+
+    def move_strat():
+        '''Avance toujours vers l'objectif sans placer de murs'''
+        path = find_shortest_path_to_objective(joueur_tour)
+
+        # on fait bouger le joueur 1 d'une case vers son objectif
+        # en suivant le chemin trouve avec A* 
+        row,col = path[1]
+        return ("move", (row,col))
         
     
     #-------------------------------
-    # Boucle principale des actions 
+    # Lancement du/des tournoi(s)
     #-------------------------------
 
-    #indices pour garder en mémoire quels murs ont déjà été posés
-    index_walls_players = [0,0]
+    #listes des actions des joueurs que l'on va remplir
+    actionsJoueurs =[[],[]] #une liste par joueur
 
-    #Choix du premier à jouer
-    joueur_tour = random.randint(0,1)
-            
-    posPlayers = copy.deepcopy(initStates)
+    #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
+    strategiesATester = [random_strat, move_strat]
 
-    for i in range(iterations):
-        
-        decision, coords = random_strat()
+    #copie de la position d'origine des murs
+    initWallsPos = [[],[]]
+    for i in range(0,2):
+        for wall in walls[i]:
+            initWallsPos[i].append(wall.get_rowcol())
 
-        if decision == "wall":
-            ((x1,y1),(x2,y2)) = coords
-            walls[joueur_tour][index_walls_players[joueur_tour]].set_rowcol(x1,y1)
-            walls[joueur_tour][index_walls_players[joueur_tour]+1].set_rowcol(x2,y2)
-            index_walls_players[joueur_tour] += 2
+    ###Déroulement du tournoi###
+    while True:
+        matchs = genere_match(strategiesATester)
+        vainqueurs = []
+        for match in matchs :
+            #Si c'est un joueur seul car nombre impair de joueurs, il gagne d'office lors de ce round
+            if len(match) == 1 :
+                vainqueurs.append(match[0])
+            #S'il y a bien 2 joueurs
+            else:
+                vainqueur = None
 
-        elif decision == "move" :
-            row,col = coords
-            posPlayers[joueur_tour]=(row,col) #mise a jour de la position du joueur
-            players[joueur_tour].set_rowcol(row,col)
+                ###Déroulement d'une partie###
+                #(Ré)initialise la partie
+                #indices pour garder en mémoire quels murs ont déjà été posés
+                index_walls_players = [0,0]
 
-            #vérifie si le joueur a atteint sa case objectif
-            if (row,col) == objectifs[joueur_tour]:
-                print(f"le joueur {joueur_tour} a atteint son but!")
-                break 
+                #Choix du premier à jouer
+                joueur_tour = random.randint(0,1)
+                        
+                #copie des positions de départ des joueurs
+                posPlayers = copy.deepcopy(initStates)
 
+                #replace les murs à leur emplacement d'origine
+                for i in range(0,2):
+                    j = 0
+                    for wall in initWallsPos[i]:
+                        row,col = initWallsPos[i][j]
+                        walls[i][j].set_rowcol(row,col)
+                        j+=1
 
-        game.mainiteration() # mise à jour du plateau de jeu
+                # mise à jour du plateau de jeu
+                game.mainiteration() 
+                
+                #début de la partie
+                for it in range(iterations):
+                    #Utilise une stratégie pour décider de la prochaine action
+                    decision, coords = match[joueur_tour]() #match est une liste avec les deux stratégies à utiliser
 
-        if joueur_tour == 0 :
-            joueur_tour = 1
-        else :
-            joueur_tour = 0
+                    #si la prochaine action préconisée par la stratégie est de placer un mur
+                    if decision == "wall":
+                        ((x1,y1),(x2,y2)) = coords
+                        walls[joueur_tour][index_walls_players[joueur_tour]].set_rowcol(x1,y1)
+                        walls[joueur_tour][index_walls_players[joueur_tour]+1].set_rowcol(x2,y2)
+                        index_walls_players[joueur_tour] += 2
+
+                    #si la prochaine action préconisée par la stratégie est de se déplacer
+                    elif decision == "move" :
+                        row,col = coords
+                        posPlayers[joueur_tour]=(row,col) #mise a jour de la position du joueur
+                        players[joueur_tour].set_rowcol(row,col)
+
+                        #vérifie si le joueur a atteint sa case objectif
+                        if (row,col) == objectifs[joueur_tour]:
+                            print(f"le joueur {joueur_tour} a atteint son but!")
+                            vainqueur = joueur_tour
+                            break 
+
+                    # mise à jour du plateau de jeu
+                    game.mainiteration() 
+
+                    #ajoute l'action à la liste des actions du joueur
+                    actionsJoueurs[joueur_tour].append((decision,coords))
+
+                    #c'est à l'autre joueur de jouer au prochain tour
+                    if joueur_tour == 0 :
+                        joueur_tour = 1
+                    else :
+                        joueur_tour = 0
+                #partie terminée
+                vainqueurs.append(match[vainqueur]) #ne garde que le vainqueur pour le round suivant
+        #fin de round
+        if len(vainqueurs) == 1:
+            print(f"Vainqueur du tournoi : {vainqueurs[0]}")
+            break
+        #S'il reste plusieurs stratégies en lice, on passe au round suivant du tournoi
+        else:
+            strategiesATester = vainqueurs
     
     pygame.quit()
     
