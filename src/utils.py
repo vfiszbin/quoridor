@@ -1,4 +1,7 @@
 import random
+import numpy as np
+from search.grid2D import ProblemeGrid2D
+from search import probleme
 
 def genere_match(participants):
 	'''Génère une liste de matchs (1c1) aléatoires entre les éléments de la liste participants donnée en argument'''
@@ -24,3 +27,94 @@ def genere_match(participants):
 		matchs.append([participants[i]]) #il est seul dans un "match" donc directement vainqueur
 
 	return matchs
+
+#-------------------------------
+# Fonctions definissant les positions legales et placement de mur aléatoire
+#-------------------------------
+
+def legal_wall_position(board, pos):
+	row,col = pos
+	# une position legale est dans la carte et pas sur un mur deja pose ni sur un joueur
+	# attention: pas de test ici qu'il reste un chemin vers l'objectif
+	legal = ((pos not in board.posAllWalls) and (pos not in board.posPlayers) and row>board.lMin and row<board.lMax-1 and col>=board.cMin and col<board.cMax)
+	if legal == False:
+		return False
+
+	#place temporairement le premier morceau de mur pour tester sa validité
+	x_prec,y_prec = board.posWalls[board.joueur_tour][board.index_walls_players[board.joueur_tour]]
+	board.posWalls[board.joueur_tour][board.index_walls_players[board.joueur_tour]] = (row,col)
+	board.index_walls_players[board.joueur_tour] += 1
+
+	path0 = find_shortest_path_to_objective(board, 0)
+	path1 = find_shortest_path_to_objective(board, 1)
+
+	if path0[-1] != board.objectifs[0] or path1[-1] != board.objectifs[1]:
+		#supprime directement le mur temporaire si l'emplacement est illégal
+		board.index_walls_players[board.joueur_tour] -= 1
+		board.posWalls[board.joueur_tour][board.index_walls_players[board.joueur_tour]] = (x_prec,y_prec)
+		return False
+
+	return True
+
+
+def find_random_wall_location(board):
+	# tire au hasard un couple de position permettant de placer un mur
+	while True:
+		#tire aléatoirement des coordonnées
+		random_loc = (random.randint(board.lMin,board.lMax),random.randint(board.cMin,board.cMax))
+		x_prec1,y_prec1 = board.posWalls[board.joueur_tour][board.index_walls_players[board.joueur_tour]] #sauvegarde les coordonnées précédentes du mur pour le remettre à sa place
+		if legal_wall_position(board, random_loc):  
+			inc_pos =[(0,1),(0,-1),(1,0),(-1,0)] 
+			random.shuffle(inc_pos)
+			for w in inc_pos:
+				#tire aléatoirement des coordonnées adjacentes au premier morceau de mur
+				random_loc_bis = (random_loc[0] + w[0],random_loc[1]+w[1])
+				x_prec2,y_prec2 = board.posWalls[board.joueur_tour][board.index_walls_players[board.joueur_tour]]
+
+				if legal_wall_position(board, random_loc_bis):
+					#supprime les murs temporaires
+					board.index_walls_players[board.joueur_tour] -= 1
+					board.posWalls[board.joueur_tour][board.index_walls_players[board.joueur_tour]] = (x_prec2,y_prec2)
+					board.index_walls_players[board.joueur_tour] -= 1
+					board.posWalls[board.joueur_tour][board.index_walls_players[board.joueur_tour]] = (x_prec1,y_prec1)
+					#retourne les coordonnées possibles pour placer un mur
+					return(random_loc,random_loc_bis)
+			#si le 2eme morceau de mur n'a pas pu être placé, il faut suppr le 1er morceau temporaire
+			board.index_walls_players[board.joueur_tour] -= 1
+			board.posWalls[board.joueur_tour][board.index_walls_players[board.joueur_tour]] = (x_prec1,y_prec1)
+
+
+#-------------------------------
+# Trouve le plus court chemin vers l'objectif avec A*
+#-------------------------------
+
+
+def find_shortest_path_to_objective(board, joueur_tour):        
+	g = np.ones((board.nbLignes, board.nbCols),dtype=bool)  # une matrice remplie par defaut a True  
+	for w in board.posAllWalls:            # on met False quand murs
+		g[w]=False
+	for i in range(board.nbLignes):                 # on exclut aussi les bordures du plateau
+		g[0][i]=False
+		g[1][i]=False
+		g[board.nbLignes-1][i]=False
+		g[board.nbLignes-2][i]=False
+		g[i][0]=False
+		g[i][1]=False
+		g[i][board.nbLignes-1]=False
+		g[i][board.nbLignes-2]=False
+	p = ProblemeGrid2D(board.posPlayers[joueur_tour], board.objectifs[joueur_tour], g, 'manhattan')
+	path = probleme.astar(p,verbose=False)
+	return path
+
+#-------------------------------
+# Fonctions permettant de récupérer les listes des coordonnées
+# d'un ensemble d'objets murs ou joueurs
+#-------------------------------
+
+def wallStates(walls): 
+	# donne la liste des coordonnees des murs
+	return [w.get_rowcol() for w in walls]
+
+def playerStates(players):
+	# donne la liste des coordonnees des joueurs
+	return [p.get_rowcol() for p in players]

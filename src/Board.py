@@ -1,0 +1,90 @@
+class Board:
+    def __init__(self, posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax, n_players=2):
+        self.n_players = n_players
+        self.posPlayers = posPlayers # positions des joueurs
+        self.index_walls_players = index_walls_players
+        self.joueur_tour = joueur_tour #quel joueur doit jouer
+        self.posWalls = posWalls  # liste des murs placés
+        self.objectifs = objectifs
+        self.nbLignes = nbLignes
+        self.nbCols = nbCols
+        self.lMin = lMin
+        self.lMax = lMax
+        self.cMin = cMin
+        self.cMax = cMax
+        self.posAllWalls = posWalls[0] + posWalls[1]
+
+    def is_valid_move(self, move):
+        # vérifie si le mouvement est valide
+        pass
+
+    def apply_move(self, move, player):
+        # applique le mouvement au plateau
+        decision, coords = move
+        #si la prochaine action préconisée par la stratégie est de placer un mur
+        if decision == "wall":
+            ((x1,y1),(x2,y2)) = coords
+            self.posWalls[player][self.index_walls_players[player]] = (x1,y1)
+            self.posWalls[player][self.index_walls_players[player]+1] = (x2,y2)
+            self.index_walls_players[player] += 2
+
+        #si la prochaine action préconisée par la stratégie est de se déplacer
+        elif decision == "move" :
+            row,col = coords
+            self.posPlayers[player]=(row,col) #mise a jour de la position du joueur
+
+    def get_adjacent_positions(self, pos):
+        '''Retourne la liste des positions adjacentes à pos'''
+        x, y = pos
+        adjacent_positions = [
+            (x - 1, y), #en haut ?
+            (x + 1, y), #en bas
+            (x, y - 1), #à gauche
+            (x, y + 1) #à droite
+        ]
+        return [p for p in adjacent_positions if 0 <= p[0] < self.lMax and 0 <= p[1] < self.cMax] #vérifier condition !!!
+
+    def get_possible_moves(self, player):
+        # retourne la liste des mouvements possibles pour le joueur donné
+        self.joueur_tour = player
+        player_pos = self.posPlayers[player]
+
+        possible_moves = []
+        pos_Walls = self.posAllWalls
+        # Mouvement
+        for adj_pos in self.get_adjacent_positions(player_pos):
+            if adj_pos not in pos_Walls: #vérifie si un mur ne bloque pas la position 
+                possible_moves.append(("move", adj_pos))
+
+        # Placement des murs
+        # if self.index_walls_players[player] < (len(self.posWalls[player]) - 1) : #si le joueur peut encore placer des murs
+        #     for x in range(self.lMin, self.lMax - 1): # modifié ici pour parcourir toutes les positions en x
+        #         for y in range(self.cMin, self.cMax - 1): # modifié ici pour parcourir toutes les positions en y
+        #             possible_walls = [
+        #             ("wall", ((x, y),(x,y+1))), #horizontal
+        #             ("wall", ((x, y),(x+1,y))) #vertical
+        #             ]
+
+        #             for wall in possible_walls: #pour traiter le mur horizontal et vertical
+        #                 _, ((x1,y1),(x2,y2)) = wall
+        #                 # Filtrer les murs qui bloquent complètement un joueur
+        #                 x_prec1,y_prec1 = self.posWalls[player][self.index_walls_players[player]] #sauvegarde les coordonnées précédentes du mur pour le remettre à sa place
+        #                 x_prec2,y_prec2 = self.posWalls[player][self.index_walls_players[player]]
+        #                 if legal_wall_position(self, (x,y)):
+        #                     if legal_wall_position(self, (x,y+1)):
+        #                         #supprime les murs temporaires
+        #                         self.index_walls_players[player] -= 1
+        #                         self.posWalls[player][self.index_walls_players[player]] = (x_prec2,y_prec2)
+        #                         self.index_walls_players[player] -= 1
+        #                         self.posWalls[player][self.index_walls_players[player]] = (x_prec1,y_prec1)
+        #                         #ajoute cette action à la liste 
+        #                         possible_moves.append(wall)
+        #                     else: #si le 2eme morceau de mur n'a pas pu être placé, il faut suppr le 1er morceau temporaire
+        #                         self.index_walls_players[player] -= 1
+        #                         self.posWalls[player][self.index_walls_players[player]] = (x_prec1,y_prec1)
+
+        return possible_moves
+
+    def reached_objective(self, player):
+        # vérifie si le joueur a atteint son objectif
+        return self.posPlayers[player] == self.objectifs[player]
