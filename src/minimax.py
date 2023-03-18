@@ -15,7 +15,7 @@ def evaluate(board, player, maximizing_player):
     # Calcul de la valeur : plus l'adveraire est loin de son objectif et plus le joueur est proche du sien, plus la valeur est grande
     # Ici, on donne une valeur plus importante à la distance de l'adversaire par rapport à la distance du joueur
     # Il faut que le joueur cherche à s'approcher de son objectif tout en rendant la position de l'adversaire moins favorable
-    value = 1.5 * opponent_distance - player_distance
+    value = opponent_distance - player_distance
 
     return value
 
@@ -34,7 +34,7 @@ def minimax(board, player, depth, maximizing_player):
         return max_eval
     else:
         min_eval = float('inf')
-        for move in board.get_possible_moves(1 - player):
+        for move in board.get_possible_moves(player):
             new_board = copy.deepcopy(board) #copie d'un nouveau board
             new_board.apply_move(move, player)
             eval = minimax(new_board, 1 - player, depth - 1, True)
@@ -59,7 +59,7 @@ def minimax_alpha_beta(board, player, depth, alpha, beta, maximizing_player):
         return max_eval
     else:
         min_eval = float('inf')
-        for move in board.get_possible_moves(1 - player):
+        for move in board.get_possible_moves(player):
             new_board = copy.deepcopy(board)  # copie d'un nouveau board
             new_board.apply_move(move, player)
             eval = minimax_alpha_beta(new_board, 1 - player, depth - 1, alpha, beta, True)
@@ -90,8 +90,33 @@ def get_best_move(board, player, depth, alpha_beta):
 
     return best_move
 
+def adjusted_depth(board, base_depth):
+    total_walls = len(board.posWalls[0]) * 2  # Nombre total de murs
+    walls_placed = board.index_walls_players[0] + board.index_walls_players[1]  # Nombre de murs placés par les deux joueurs
+    walls_placed_percentage = walls_placed / total_walls
 
-def minimax_strat(board, depth=3, alpha_beta = True):
+    # Augmenter la depth en fonction du pourcentage de murs placés
+    # Par exemple, ajouter 1 à la profondeur de base lorsque 50 % des murs sont placés,
+    # et ajouter 2 lorsque 75 % des murs sont placés ...
+    additional_depth = int(walls_placed_percentage * 3)
+    new_depth = base_depth + additional_depth
+
+    return new_depth
+
+def adjusted_dist(board, base_dist):
+    total_walls = len(board.posWalls[0]) * 2  # Nombre total de murs
+    walls_placed = board.index_walls_players[0] + board.index_walls_players[1]  # Nombre de murs placés par les deux joueurs
+    walls_placed_percentage = walls_placed / total_walls
+
+    # Augmentez la distance en fonction du pourcentage de murs placés
+    additional_dist = int(walls_placed_percentage * 1.5)
+    new_dist = base_dist + additional_dist
+
+    return new_dist
+
+
+def minimax_strat(board, depth=2, alpha_beta = True):
+    depth = adjusted_depth(board, depth)
     return get_best_move(board, board.joueur_tour, depth, alpha_beta)
 
 

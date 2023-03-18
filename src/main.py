@@ -125,7 +125,7 @@ def main():
     actionsJoueurs =[[],[]] #une liste par joueur
 
     #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-    strategiesATester = [minimax_strat, minimax_strat]
+    strategiesATester = [minimax_strat, move_strat]
 
     #copie de la position d'origine des murs
     initWallsPos = [[],[]]
@@ -143,8 +143,10 @@ def main():
             if len(match) == 1 :
                 vainqueurs.append(match[0])
             #S'il y a bien 2 joueurs
-            else:
+            else: 
+                match_over = False
                 vainqueur = None
+                print(f"\nMatch: {match}")
 
                 ###Déroulement d'une partie###
                 #(Ré)initialise la partie
@@ -154,10 +156,15 @@ def main():
                 #Choix du premier à jouer
                 joueur_tour = random.randint(0,1)
                         
-                #copie des positions de départ des joueurs
+                #copie des positions de départ des joueurs et des murs
                 posPlayers = copy.deepcopy(initStates)
+                posWalls = copy.deepcopy(initWallsPos)
 
-                #replace les murs à leur emplacement d'origine
+                #replace les personnages du jeu à leur emplacement d'origine
+                players[0].set_rowcol(posPlayers[0][0], posPlayers[0][1])
+                players[1].set_rowcol(posPlayers[1][0], posPlayers[1][1])
+
+                #replace les murs du jeu à leur emplacement d'origine
                 for i in range(0,2):
                     j = 0
                     for wall in initWallsPos[i]:
@@ -165,8 +172,8 @@ def main():
                         walls[i][j].set_rowcol(row,col)
                         j+=1
 
-                board = Board(posPlayers, initWallsPos, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax) #peut-être besoin de deecopy les tab !!!
-
+                board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax) #peut-être besoin de deecopy les tab !!!
+                
                 # mise à jour du plateau de jeu
                 game.mainiteration() 
                 
@@ -181,8 +188,8 @@ def main():
                     #si la prochaine action préconisée par la stratégie est de placer un mur
                     if decision == "wall":
                         ((x1,y1),(x2,y2)) = coords
-                        walls[board.joueur_tour][board.index_walls_players[board.joueur_tour]].set_rowcol(x1,y1)
-                        walls[board.joueur_tour][board.index_walls_players[board.joueur_tour]+1].set_rowcol(x2,y2)
+                        walls[board.joueur_tour][board.index_walls_players[board.joueur_tour] - 2].set_rowcol(x1,y1)
+                        walls[board.joueur_tour][board.index_walls_players[board.joueur_tour] - 1].set_rowcol(x2,y2)
 
                     #si la prochaine action préconisée par la stratégie est de se déplacer
                     elif decision == "move" :
@@ -193,7 +200,7 @@ def main():
                         if (row,col) == objectifs[board.joueur_tour]:
                             print(f"le joueur {board.joueur_tour} a atteint son but!")
                             vainqueur = board.joueur_tour
-                            break 
+                            match_over = True 
 
                     # mise à jour du plateau de jeu
                     game.mainiteration() 
@@ -204,11 +211,17 @@ def main():
                     #c'est à l'autre joueur de jouer au prochain tour
                     board.joueur_tour = 1 - board.joueur_tour
 
+                    if match_over:
+                        break
+
                 #partie terminée
-                vainqueurs.append(match[vainqueur]) #ne garde que le vainqueur pour le round suivant
+                vainqueurs.append(match[vainqueur]) #ne garde que le vainqueur pour le round suivant / vainqueur == None si max it !!!
+                print(f"Vainqueur du match : {match[vainqueur]}")
+
+
         #fin de round
         if len(vainqueurs) == 1:
-            print(f"Vainqueur du tournoi : {vainqueurs[0]}")
+            print(f"\nVainqueur du tournoi : {vainqueurs[0]}")
             break
         #S'il reste plusieurs stratégies en lice, on passe au round suivant du tournoi
         else:

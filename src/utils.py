@@ -36,7 +36,7 @@ def legal_wall_position(board, pos):
 	row,col = pos
 	# une position legale est dans la carte et pas sur un mur deja pose ni sur un joueur
 	# attention: pas de test ici qu'il reste un chemin vers l'objectif
-	legal = ((pos not in board.posAllWalls) and (pos not in board.posPlayers) and row>board.lMin and row<board.lMax-1 and col>=board.cMin and col<board.cMax)
+	legal = ((pos not in board.posWalls[0] + board.posWalls[1]) and (pos not in board.posPlayers) and row>board.lMin and row<board.lMax-1 and col>=board.cMin and col<board.cMax)
 	if legal == False:
 		return False
 
@@ -91,7 +91,7 @@ def find_random_wall_location(board):
 
 def find_shortest_path_to_objective(board, joueur_tour):        
 	g = np.ones((board.nbLignes, board.nbCols),dtype=bool)  # une matrice remplie par defaut a True  
-	for w in board.posAllWalls:            # on met False quand murs
+	for w in board.posWalls[0] + board.posWalls[1]:            # on met False quand murs
 		g[w]=False
 	for i in range(board.nbLignes):                 # on exclut aussi les bordures du plateau
 		g[0][i]=False
