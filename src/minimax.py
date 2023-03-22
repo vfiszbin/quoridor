@@ -3,7 +3,6 @@ import copy
 
 
 def evaluate(board, player, maximizing_player):
-    # retourne une valeur estimée pour l'état du jeu, positive pour un avantage du joueur
     if maximizing_player :
         player_max = player
     else:
@@ -13,7 +12,6 @@ def evaluate(board, player, maximizing_player):
     opponent_distance = len(find_shortest_path_to_objective(board, 1 - player_max))
 
     # Calcul de la valeur : plus l'adveraire est loin de son objectif et plus le joueur est proche du sien, plus la valeur est grande
-    # Ici, on donne une valeur plus importante à la distance de l'adversaire par rapport à la distance du joueur
     # Il faut que le joueur cherche à s'approcher de son objectif tout en rendant la position de l'adversaire moins favorable
     value = opponent_distance - player_distance
 

@@ -22,7 +22,7 @@ import pySpriteWorld.glo
 
 from utils import genere_match
 from minimax import minimax_strat
-from strategies import random_strat, move_strat
+from strategies import random_strat, move_strat, adapt_strat
 from Board import Board
 
 
@@ -125,7 +125,7 @@ def main():
     actionsJoueurs =[[],[]] #une liste par joueur
 
     #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-    strategiesATester = [minimax_strat, move_strat]
+    strategiesATester = [adapt_strat, minimax_strat]
 
     #copie de la position d'origine des murs
     initWallsPos = [[],[]]
