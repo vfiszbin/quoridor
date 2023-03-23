@@ -24,6 +24,7 @@ Dans notre implémentation de minimax, la classe Board est aussi particulièreme
 ### Duels
 
 ### Tournois
+Pour tester nos stratégies et comparer leurs performances, nous avons
 
 ## Description des stratégies proposées
 
@@ -39,5 +40,7 @@ Dans notre implémentation de minimax, la classe Board est aussi particulièreme
 
 ## Description des résultats
 Comparaison entre les stratégies. Bien indiquer les cartes utilisées.
+
+Matrice des duels
 
 

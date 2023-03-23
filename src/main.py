@@ -7,6 +7,7 @@ import random
 import sys
 from itertools import chain
 import copy
+import numpy as np
 
 
 import pygame
@@ -20,7 +21,7 @@ import pySpriteWorld.glo
 
 
 
-from utils import genere_match
+from utils import genere_match, stats_tournois, stats_duels
 from minimax import minimax_strat, minimax_strat_walls_around_opponent
 from strategies import random_strat, move_strat, adapt_strat
 from Board import Board
@@ -28,7 +29,11 @@ from Board import Board
 
 ### VARIABLES GLOBALES POUR PARAMETRER LE JEU ###
 #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-strategiesATester = [adapt_strat, adapt_strat]
+strategiesATester = [random_strat, adapt_strat]
+TOURNOIS = False #True si on veut faire des tournois, False sinon
+NB_TOURNOIS = 1 #nombre de tournois à exécuter
+DUELS = True #True si on veut faire des duels, False sinon
+NB_DUELS = 3 #nombre de duels à exécuter
 
 
 # ---- ---- ---- ---- ---- ----
@@ -121,9 +126,8 @@ def main():
     print("Objectif joueur 0 choisi au hasard", objectifs[0])
     print("Objectif joueur 1 choisi au hasard", objectifs[1])
 
-    
     #-------------------------------
-    # Lancement du/des tournoi(s)
+    # Lancement des duels entre les stratégies
     #-------------------------------
 
     #listes des actions des joueurs que l'on va remplir
@@ -137,103 +141,221 @@ def main():
 
     global strategiesATester
 
-    ###Déroulement du tournoi###
-    while True:
-        matchs = genere_match(strategiesATester)
-        vainqueurs = []
-        for match in matchs :
-            #Si c'est un joueur seul car nombre impair de joueurs, il gagne d'office lors de ce round
-            if len(match) == 1 :
-                vainqueurs.append(match[0])
-            #S'il y a bien 2 joueurs
-            else: 
-                match_over = False
-                vainqueur = None
-                print(f"\nMatch: {match}")
+    if DUELS == True:
+        print ("\nDébut des duels avec les participants suivants: {}".format([strat.__name__ for strat in strategiesATester]))
+        matrice_victoires = np.zeros((len(strategiesATester), len(strategiesATester))) #matrice qui va contenir le nombre de victoires de chaque strategie contre chaque autre
+        nb_matchs_gagnes = dict() #dictionnaire qui va contenir le nombre de matchs gagnes pour chaque strategie
+        nb_matchs_joues = dict() #dictionnaire qui va contenir le nombre de matchs joues pour chaque strategie
+        #Chaque stratégie va affronter toutes les autres
+        for i in range(len(strategiesATester)):
+            for j in range(i + 1, len(strategiesATester)):
+                match = [strategiesATester[i], strategiesATester[j]]
+                for d in range(NB_DUELS):
+                    match_over = False
+                    vainqueur = None
+                    print(f"\nMatch: {match[0].__name__} (en haut) vs {match[1].__name__} (en bas)")
 
-                ###Déroulement d'une partie###
-                #(Ré)initialise la partie
-                #indices pour garder en mémoire quels murs ont déjà été posés
-                index_walls_players = [0,0]
+                    ###Déroulement d'une partie###
+                    #(Ré)initialise la partie
+                    #indices pour garder en mémoire quels murs ont déjà été posés
+                    index_walls_players = [0,0]
 
-                #Choix du premier à jouer
-                joueur_tour = random.randint(0,1)
-                        
-                #copie des positions de départ des joueurs et des murs
-                posPlayers = copy.deepcopy(initStates)
-                posWalls = copy.deepcopy(initWallsPos)
+                    #Choix du premier à jouer
+                    joueur_tour = random.randint(0,1)
+                            
+                    #copie des positions de départ des joueurs et des murs
+                    posPlayers = copy.deepcopy(initStates)
+                    posWalls = copy.deepcopy(initWallsPos)
 
-                #replace les personnages du jeu à leur emplacement d'origine
-                players[0].set_rowcol(posPlayers[0][0], posPlayers[0][1])
-                players[1].set_rowcol(posPlayers[1][0], posPlayers[1][1])
+                    #replace les personnages du jeu à leur emplacement d'origine
+                    players[0].set_rowcol(posPlayers[0][0], posPlayers[0][1])
+                    players[1].set_rowcol(posPlayers[1][0], posPlayers[1][1])
 
-                #replace les murs du jeu à leur emplacement d'origine
-                for i in range(0,2):
-                    j = 0
-                    for wall in initWallsPos[i]:
-                        row,col = initWallsPos[i][j]
-                        walls[i][j].set_rowcol(row,col)
-                        j+=1
+                    #replace les murs du jeu à leur emplacement d'origine
+                    for s in range(0,2):
+                        p = 0
+                        for wall in initWallsPos[s]:
+                            row,col = initWallsPos[s][p]
+                            walls[s][p].set_rowcol(row,col)
+                            p+=1
 
-                board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax)
-                
-                # mise à jour du plateau de jeu
-                game.mainiteration() 
-                
-                #début de la partie
-                for it in range(iterations):
-                    #Utilise une stratégie pour décider de la prochaine action
-                    decision, coords = match[board.joueur_tour](board) #match est une liste avec les deux stratégies à utiliser
-
-                    board.apply_move((decision, coords), board.joueur_tour) #applique l'action sur les données du board
+                    board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax)
                     
-                    #Puis applique l'action visuellement sur le jeu
-                    #si la prochaine action préconisée par la stratégie est de placer un mur
-                    if decision == "wall":
-                        ((x1,y1),(x2,y2)) = coords
-                        walls[board.joueur_tour][board.index_walls_players[board.joueur_tour] - 2].set_rowcol(x1,y1)
-                        walls[board.joueur_tour][board.index_walls_players[board.joueur_tour] - 1].set_rowcol(x2,y2)
-
-                    #si la prochaine action préconisée par la stratégie est de se déplacer
-                    elif decision == "move" :
-                        row,col = coords
-                        players[board.joueur_tour].set_rowcol(row,col)
-
-                        #vérifie si le joueur a atteint sa case objectif
-                        if (row,col) == objectifs[board.joueur_tour]:
-                            print(f"le joueur {board.joueur_tour} a atteint son but!")
-                            vainqueur = board.joueur_tour
-                            match_over = True 
-
                     # mise à jour du plateau de jeu
                     game.mainiteration() 
+                    
+                    #début de la partie
+                    for it in range(iterations):
+                        #Utilise une stratégie pour décider de la prochaine action
+                        decision, coords = match[board.joueur_tour](board) #match est une liste avec les deux stratégies à utiliser
 
-                    #ajoute l'action à la liste des actions du joueur
-                    actionsJoueurs[board.joueur_tour].append((decision,coords))
+                        board.apply_move((decision, coords), board.joueur_tour) #applique l'action sur les données du board
+                        
+                        #Puis applique l'action visuellement sur le jeu
+                        #si la prochaine action préconisée par la stratégie est de placer un mur
+                        if decision == "wall":
+                            ((x1,y1),(x2,y2)) = coords
+                            walls[board.joueur_tour][board.index_walls_players[board.joueur_tour] - 2].set_rowcol(x1,y1)
+                            walls[board.joueur_tour][board.index_walls_players[board.joueur_tour] - 1].set_rowcol(x2,y2)
 
-                    #c'est à l'autre joueur de jouer au prochain tour
-                    board.joueur_tour = 1 - board.joueur_tour
+                        #si la prochaine action préconisée par la stratégie est de se déplacer
+                        elif decision == "move" :
+                            row,col = coords
+                            players[board.joueur_tour].set_rowcol(row,col)
 
-                    if match_over:
-                        break
+                            #vérifie si le joueur a atteint sa case objectif
+                            if (row,col) == objectifs[board.joueur_tour]:
+                                vainqueur = board.joueur_tour
+                                match_over = True 
 
-                #partie terminée
-                if vainqueur != None:
-                    vainqueurs.append(match[vainqueur]) #ne garde que le vainqueur pour le round suivant
-                    print(f"Vainqueur du match : {match[vainqueur]}")
+                        # mise à jour du plateau de jeu
+                        game.mainiteration() 
+
+                        #ajoute l'action à la liste des actions du joueur
+                        actionsJoueurs[board.joueur_tour].append((decision,coords))
+
+                        #c'est à l'autre joueur de jouer au prochain tour
+                        board.joueur_tour = 1 - board.joueur_tour
+
+                        if match_over:
+                            break
+
+                    #partie terminée
+                    if vainqueur != None:
+                        print(f"Vainqueur du match : {match[vainqueur].__name__}")
+                        nb_matchs_gagnes[match[vainqueur]] = nb_matchs_gagnes.get(match[vainqueur], 0) + 1
+                        nb_matchs_joues[match[vainqueur]] = nb_matchs_joues.get(match[vainqueur], 0) + 1
+                        nb_matchs_joues[match[1-vainqueur]] = nb_matchs_joues.get(match[1-vainqueur], 0) + 1
+
+                        if strategiesATester[i] == match[vainqueur]:
+                            matrice_victoires[i][j] += 1
+                        else:
+                            matrice_victoires[j][i] += 1
+                    else:
+                        print("Match nul")
+                        nb_matchs_joues[match[0]] = nb_matchs_joues.get(match[0], 0) + 1
+                        nb_matchs_joues[match[1]] = nb_matchs_joues.get(match[1], 0) + 1
+        #affiche les stats des duels                 
+        stats_duels(strategiesATester, nb_matchs_gagnes, nb_matchs_joues, matrice_victoires)
+            
+
+    
+    #-------------------------------
+    # Lancement du/des tournoi(s)
+    #-------------------------------
+
+    if TOURNOIS == True:
+        nb_tournois_gagnes = dict() #dictionnaire qui va contenir le nombre de tournois gagnes pour chaque strategie
+        nb_matchs_gagnes = dict() #dictionnaire qui va contenir le nombre de matchs gagnes pour chaque strategie
+        nb_matchs_joues = dict() #dictionnaire qui va contenir le nombre de matchs joues pour chaque strategie
+
+        print ("\nDébut des tournois avec les participants suivants: {}".format([strat.__name__ for strat in strategiesATester]))
+        for t in range(NB_TOURNOIS): #on peut lancer plusieurs tournois
+            print(f"\n======TOURNOI {t+1}======")
+            ###Déroulement du tournoi###
+            while True:
+                matchs = genere_match(strategiesATester)
+                vainqueurs = []
+                for match in matchs :
+                    #Si c'est un joueur seul car nombre impair de joueurs, il gagne d'office lors de ce round
+                    if len(match) == 1 :
+                        vainqueurs.append(match[0])
+                    #S'il y a bien 2 joueurs
+                    else: 
+                        match_over = False
+                        vainqueur = None
+                        print(f"\nMatch: {match[0].__name__} (en haut) vs {match[1].__name__} (en bas)")
+
+                        ###Déroulement d'une partie###
+                        #(Ré)initialise la partie
+                        #indices pour garder en mémoire quels murs ont déjà été posés
+                        index_walls_players = [0,0]
+
+                        #Choix du premier à jouer
+                        joueur_tour = random.randint(0,1)
+                                
+                        #copie des positions de départ des joueurs et des murs
+                        posPlayers = copy.deepcopy(initStates)
+                        posWalls = copy.deepcopy(initWallsPos)
+
+                        #replace les personnages du jeu à leur emplacement d'origine
+                        players[0].set_rowcol(posPlayers[0][0], posPlayers[0][1])
+                        players[1].set_rowcol(posPlayers[1][0], posPlayers[1][1])
+
+                        #replace les murs du jeu à leur emplacement d'origine
+                        for i in range(0,2):
+                            j = 0
+                            for wall in initWallsPos[i]:
+                                row,col = initWallsPos[i][j]
+                                walls[i][j].set_rowcol(row,col)
+                                j+=1
+
+                        board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax)
+                        
+                        # mise à jour du plateau de jeu
+                        game.mainiteration() 
+                        
+                        #début de la partie
+                        for it in range(iterations):
+                            #Utilise une stratégie pour décider de la prochaine action
+                            decision, coords = match[board.joueur_tour](board) #match est une liste avec les deux stratégies à utiliser
+
+                            board.apply_move((decision, coords), board.joueur_tour) #applique l'action sur les données du board
+                            
+                            #Puis applique l'action visuellement sur le jeu
+                            #si la prochaine action préconisée par la stratégie est de placer un mur
+                            if decision == "wall":
+                                ((x1,y1),(x2,y2)) = coords
+                                walls[board.joueur_tour][board.index_walls_players[board.joueur_tour] - 2].set_rowcol(x1,y1)
+                                walls[board.joueur_tour][board.index_walls_players[board.joueur_tour] - 1].set_rowcol(x2,y2)
+
+                            #si la prochaine action préconisée par la stratégie est de se déplacer
+                            elif decision == "move" :
+                                row,col = coords
+                                players[board.joueur_tour].set_rowcol(row,col)
+
+                                #vérifie si le joueur a atteint sa case objectif
+                                if (row,col) == objectifs[board.joueur_tour]:
+                                    vainqueur = board.joueur_tour
+                                    match_over = True 
+
+                            # mise à jour du plateau de jeu
+                            game.mainiteration() 
+
+                            #ajoute l'action à la liste des actions du joueur
+                            actionsJoueurs[board.joueur_tour].append((decision,coords))
+
+                            #c'est à l'autre joueur de jouer au prochain tour
+                            board.joueur_tour = 1 - board.joueur_tour
+
+                            if match_over:
+                                break
+
+                        #partie terminée
+                        if vainqueur != None:
+                            vainqueurs.append(match[vainqueur]) #ne garde que le vainqueur pour le round suivant
+                            print(f"Vainqueur du match : {match[vainqueur].__name__}")
+                            nb_matchs_gagnes[match[vainqueur]] = nb_matchs_gagnes.get(match[vainqueur], 0) + 1
+                            nb_matchs_joues[match[vainqueur]] = nb_matchs_joues.get(match[vainqueur], 0) + 1
+                            nb_matchs_joues[match[1-vainqueur]] = nb_matchs_joues.get(match[1-vainqueur], 0) + 1
+                        else:
+                            print("Match nul")
+                            vainqueurs.append(match[0])
+                            vainqueurs.append(match[1])
+                            nb_matchs_joues[match[0]] = nb_matchs_joues.get(match[0], 0) + 1
+                            nb_matchs_joues[match[1]] = nb_matchs_joues.get(match[1], 0) + 1
+
+                #fin de round
+                if len(vainqueurs) == 1:
+                    print(f"\nVainqueur du tournoi : {vainqueurs[0].__name__}")
+                    nb_tournois_gagnes[vainqueurs[0]] = nb_tournois_gagnes.get(vainqueurs[0], 0) + 1
+                    break
+                #S'il reste plusieurs stratégies en lice, on passe au round suivant du tournoi
                 else:
-                    print("Match nul")
-                    vainqueurs.append(match[0])
-                    vainqueurs.append(match[1])
-
-
-        #fin de round
-        if len(vainqueurs) == 1:
-            print(f"\nVainqueur du tournoi : {vainqueurs[0]}")
-            break
-        #S'il reste plusieurs stratégies en lice, on passe au round suivant du tournoi
-        else:
-            strategiesATester = vainqueurs
+                    strategiesATester = vainqueurs
+        
+        #affiche les stats du tournoi
+        stats_tournois(strategiesATester, nb_matchs_gagnes, nb_matchs_joues, nb_tournois_gagnes, NB_TOURNOIS)
     
     pygame.quit()
     

@@ -2,6 +2,7 @@ import random
 import numpy as np
 from search.grid2D import ProblemeGrid2D
 from search import probleme
+import pandas as pd
 
 #-------------------------------
 # Fonction permettant de générer un match aléatoire
@@ -159,3 +160,36 @@ def wallStates(walls):
 def playerStates(players):
 	# donne la liste des coordonnees des joueurs
 	return [p.get_rowcol() for p in players]
+
+
+#-------------------------------
+# Fonction de calcul de statistiques à la fin d'un tournoi ou des duels
+#-------------------------------
+
+def stats_duels(participants, nb_matchs_gagnes, nb_matchs_joues, matrice_victoires):
+	'''Calcule et affiche les statistiques à la fin des duels'''
+	print("\n=====================================\n")
+	print("======Statistiques des tournois======\n")
+	noms_participants = [strat.__name__ for strat in participants]
+	# Création d'un DataFrame pandas pour afficher la matrice avec des étiquettes de lignes et de colonnes
+	victoires_df = pd.DataFrame(matrice_victoires, index=noms_participants, columns=noms_participants)
+	print(victoires_df.astype(int))
+	print()
+	for participant in participants:
+		nb_victoires_matchs = nb_matchs_gagnes.get(participant, 0)
+		nb_matchs = nb_matchs_joues[participant]
+		taux_victoires_matchs = (nb_victoires_matchs / nb_matchs) * 100
+		print("La stratégie {} a gagné {} matchs sur {} ({}%)".format(participant.__name__, nb_victoires_matchs, nb_matchs, taux_victoires_matchs))
+
+
+def stats_tournois(participants, nb_matchs_gagnes, nb_matchs_joues, nb_tournois_gagnes, nb_tournois):
+	'''Calcule et affiche les statistiques à la fin des tournois'''
+	print("\n=====================================\n")
+	print("======Statistiques des tournois======")
+	for participant in participants:
+		nb_victoires_matchs = nb_matchs_gagnes[participant]
+		nb_matchs = nb_matchs_joues[participant]
+		taux_victoires_matchs = (nb_victoires_matchs / nb_matchs) * 100
+		nb_victoires_tournois = nb_tournois_gagnes[participant]
+		taux_victoires_tournois = (nb_victoires_tournois / nb_tournois) * 100
+		print("La stratégie {} a gagné {} matchs sur {} ({}%) et {} tournois sur {} ({}%)".format(participant.__name__, nb_victoires_matchs, nb_matchs, taux_victoires_matchs, nb_victoires_tournois, nb_tournois, taux_victoires_tournois))
