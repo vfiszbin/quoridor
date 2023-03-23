@@ -17,39 +17,39 @@ def evaluate(board, player, maximizing_player):
 
     return value
 
-def minimax(board, player, depth, maximizing_player):
+def minimax(board, player, depth, maximizing_player, walls_around_opponent):
     board.joueur_tour = player
     if depth == 0 or board.reached_objective(player):
         return evaluate(board, player, maximizing_player)
 
     if maximizing_player:
         max_eval = float('-inf')
-        for move in board.get_possible_moves(player):
+        for move in board.get_possible_moves(player, walls_around_opponent):
             new_board = copy.deepcopy(board) #copie d'un nouveau board
             new_board.apply_move(move, player)
-            eval = minimax(new_board, 1 - player, depth - 1, False)
+            eval = minimax(new_board, 1 - player, depth - 1, False, walls_around_opponent)
             max_eval = max(max_eval, eval)
         return max_eval
     else:
         min_eval = float('inf')
-        for move in board.get_possible_moves(player):
+        for move in board.get_possible_moves(player, walls_around_opponent):
             new_board = copy.deepcopy(board) #copie d'un nouveau board
             new_board.apply_move(move, player)
-            eval = minimax(new_board, 1 - player, depth - 1, True)
+            eval = minimax(new_board, 1 - player, depth - 1, True, walls_around_opponent)
             min_eval = min(min_eval, eval)
         return min_eval
     
-def minimax_alpha_beta(board, player, depth, alpha, beta, maximizing_player):
+def minimax_alpha_beta(board, player, depth, alpha, beta, maximizing_player, walls_around_opponent):
     board.joueur_tour = player
     if depth == 0 or board.reached_objective(player):
         return evaluate(board, player, maximizing_player)
 
     if maximizing_player:
         max_eval = float('-inf')
-        for move in board.get_possible_moves(player):
+        for move in board.get_possible_moves(player, walls_around_opponent):
             new_board = copy.deepcopy(board)  # copie d'un nouveau board
             new_board.apply_move(move, player)
-            eval = minimax_alpha_beta(new_board, 1 - player, depth - 1, alpha, beta, False)
+            eval = minimax_alpha_beta(new_board, 1 - player, depth - 1, alpha, beta, False, walls_around_opponent)
             max_eval = max(max_eval, eval)
             alpha = max(alpha, eval)
             if beta <= alpha:
@@ -57,10 +57,10 @@ def minimax_alpha_beta(board, player, depth, alpha, beta, maximizing_player):
         return max_eval
     else:
         min_eval = float('inf')
-        for move in board.get_possible_moves(player):
+        for move in board.get_possible_moves(player, walls_around_opponent):
             new_board = copy.deepcopy(board)  # copie d'un nouveau board
             new_board.apply_move(move, player)
-            eval = minimax_alpha_beta(new_board, 1 - player, depth - 1, alpha, beta, True)
+            eval = minimax_alpha_beta(new_board, 1 - player, depth - 1, alpha, beta, True, walls_around_opponent)
             min_eval = min(min_eval, eval)
             beta = min(beta, eval)
             if beta <= alpha:
@@ -68,24 +68,31 @@ def minimax_alpha_beta(board, player, depth, alpha, beta, maximizing_player):
         return min_eval
 
     
-def get_best_move(board, player, depth, alpha_beta):
+def get_best_move(board, player, depth, alpha_beta, walls_around_opponent):
     best_move = None
     best_eval = float('-inf')
 
-    moves = board.get_possible_moves(player) #mettre direct dans boucle !!!
+    moves = board.get_possible_moves(player, walls_around_opponent) #mettre direct dans boucle !!!
     scores = []
     for move in moves:
         new_board = copy.deepcopy(board) #copie d'un nouveau board
         new_board.apply_move(move, player)
         if alpha_beta :
-            eval = minimax_alpha_beta(new_board, 1 - player, depth - 1, float('-inf'), float('inf'), False)
+            eval = minimax_alpha_beta(new_board, 1 - player, depth - 1, float('-inf'), float('inf'), False, walls_around_opponent)
         else :
-            eval = minimax(new_board, 1 - player, depth - 1, False) #init à False car on est déjà sur la 2eme ligne de l'arbre
+           
+            eval = minimax(new_board, 1 - player, depth - 1, False, walls_around_opponent) #init à False car on est déjà sur la 2eme ligne de l'arbre
+        
+        # Calcul d'un penalty pour éviter les répétitions de mouvements
+        if len(board.last_moves[player]) == 2:
+            old_decision, old_coords = board.last_moves[player][0]
+            new_decision, new_coords = move
+            if new_decision == "move" and old_decision == "move" and new_coords == old_coords:
+                eval -= 10
         scores.append(eval)
         if eval > best_eval:
             best_eval = eval
             best_move = move
-
     return best_move
 
 def adjusted_depth(board, base_depth):
@@ -113,9 +120,12 @@ def adjusted_dist(board, base_dist):
     return new_dist
 
 
-def minimax_strat(board, depth=2, alpha_beta = True):
+def minimax_strat(board, depth=5, alpha_beta = True, walls_around_opponent = False):
+    return get_best_move(board, board.joueur_tour, depth, alpha_beta, walls_around_opponent)
+
+def minimax_strat_walls_around_opponent(board, depth=2, alpha_beta = True, walls_around_opponent = True):
     depth = adjusted_depth(board, depth)
-    return get_best_move(board, board.joueur_tour, depth, alpha_beta)
+    return get_best_move(board, board.joueur_tour, depth, alpha_beta, walls_around_opponent)
 
 
 

@@ -21,9 +21,14 @@ import pySpriteWorld.glo
 
 
 from utils import genere_match
-from minimax import minimax_strat
+from minimax import minimax_strat, minimax_strat_walls_around_opponent
 from strategies import random_strat, move_strat, adapt_strat
 from Board import Board
+
+
+### VARIABLES GLOBALES POUR PARAMETRER LE JEU ###
+#les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
+strategiesATester = [minimax_strat_walls_around_opponent, minimax_strat]
 
 
 # ---- ---- ---- ---- ---- ----
@@ -124,15 +129,13 @@ def main():
     #listes des actions des joueurs que l'on va remplir
     actionsJoueurs =[[],[]] #une liste par joueur
 
-    #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-    strategiesATester = [adapt_strat, minimax_strat]
-
     #copie de la position d'origine des murs
     initWallsPos = [[],[]]
     for i in range(0,2):
         for wall in walls[i]:
             initWallsPos[i].append(wall.get_rowcol())
 
+    global strategiesATester
 
     ###Déroulement du tournoi###
     while True:
@@ -215,8 +218,13 @@ def main():
                         break
 
                 #partie terminée
-                vainqueurs.append(match[vainqueur]) #ne garde que le vainqueur pour le round suivant / vainqueur == None si max it !!!
-                print(f"Vainqueur du match : {match[vainqueur]}")
+                if vainqueur != None:
+                    vainqueurs.append(match[vainqueur]) #ne garde que le vainqueur pour le round suivant
+                    print(f"Vainqueur du match : {match[vainqueur]}")
+                else:
+                    print("Match nul")
+                    vainqueurs.append(match[0])
+                    vainqueurs.append(match[1])
 
 
         #fin de round

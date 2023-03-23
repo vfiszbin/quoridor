@@ -1,5 +1,5 @@
 import random
-from utils import find_random_wall_location, find_shortest_path_to_objective, legal_wall_position
+from utils import find_random_wall_location, find_shortest_path_to_objective, attempt_wall_placement
 
 #-------------------------------
 # Stratégies
@@ -64,37 +64,3 @@ def adapt_strat_evaluate(board, player):
     value = opponent_distance - player_distance
 
     return value
-
-def attempt_wall_placement(board, player, opponent_path):
-    '''Retourne True si le mur peut être placé à la position pos horizontalement ou verticalement, False sinon'''
-    current_row, current_col = opponent_path[0]
-    next_row, next_col = opponent_path[1]
-
-    #choisit s'il est préférable de placer le mur horizontalement ou verticalement en fonction de l'orientation de l'adversaire
-    if current_row == next_row: #l'adversaire se déplace horizontalement, on place le mur verticalement
-        inc_pos =[(-1,0),(1,0),(0,-1),(0,1)] #on essaye de placer le mur verticalement en priorité
-    else :#l'adversaire se déplace verticalement, on place le mur horizontalement
-        inc_pos =[(0,-1),(0,1),(-1,0),(1,0)] #on essaye de placer le mur horizontalement en priorité
-       
-    #on vérifie que le premier morceau de mur peut être placé
-    x_prec1,y_prec1 = board.posWalls[player][board.index_walls_players[player]] #sauvegarde les coordonnées précédentes du mur pour le remettre à sa place
-    if legal_wall_position(board, (next_row, next_col)):  
-        #on cherche à placer le 2eme morceau du mur
-        for w in inc_pos:
-            loc_bis = (next_row + w[0], next_col + w[1])
-            x_prec2,y_prec2 = board.posWalls[player][board.index_walls_players[player]]
-
-            if legal_wall_position(board, loc_bis):
-                #supprime les murs temporaires
-                board.index_walls_players[player] -= 1
-                board.posWalls[player][board.index_walls_players[player]] = (x_prec2,y_prec2)
-                board.index_walls_players[player] -= 1
-                board.posWalls[player][board.index_walls_players[player]] = (x_prec1,y_prec1)
-                #retourne les coordonnées possibles pour placer un mur
-                return((next_row, next_col),loc_bis)
-        #si le 2eme morceau de mur n'a pas pu être placé, il faut suppr le 1er morceau temporaire
-        board.index_walls_players[player] -= 1
-        board.posWalls[player][board.index_walls_players[player]] = (x_prec1,y_prec1)
-    
-    #aucun mur n'a pu être placé
-    return None
