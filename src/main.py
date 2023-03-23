@@ -28,7 +28,7 @@ from Board import Board
 
 ### VARIABLES GLOBALES POUR PARAMETRER LE JEU ###
 #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-strategiesATester = [minimax_strat_walls_around_opponent, minimax_strat]
+strategiesATester = [adapt_strat, adapt_strat]
 
 
 # ---- ---- ---- ---- ---- ----
@@ -175,7 +175,7 @@ def main():
                         walls[i][j].set_rowcol(row,col)
                         j+=1
 
-                board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax) #peut-être besoin de deecopy les tab !!!
+                board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax)
                 
                 # mise à jour du plateau de jeu
                 game.mainiteration() 

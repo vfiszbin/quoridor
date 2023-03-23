@@ -3,6 +3,10 @@ import numpy as np
 from search.grid2D import ProblemeGrid2D
 from search import probleme
 
+#-------------------------------
+# Fonction permettant de générer un match aléatoire
+#-------------------------------
+
 def genere_match(participants):
 	'''Génère une liste de matchs (1c1) aléatoires entre les éléments de la liste participants donnée en argument'''
 
