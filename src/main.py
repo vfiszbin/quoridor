@@ -23,17 +23,17 @@ import pySpriteWorld.glo
 
 from utils import genere_match, stats_tournois, stats_duels
 from minimax import minimax_strat, minimax_strat_walls_around_opponent
-from strategies import random_strat, move_strat, adapt_strat
+from strategies import random_strat, move_strat, adapt_strat, fictitious
 from Board import Board
 
 
 ### VARIABLES GLOBALES POUR PARAMETRER LE JEU ###
 #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-STRATEGIES_A_TESTER = [random_strat, adapt_strat, minimax_strat]
-TOURNOIS = True #True si on veut faire des tournois, False sinon
+STRATEGIES_A_TESTER = [move_strat, fictitious]
+TOURNOIS = False #True si on veut faire des tournois, False sinon
 NB_TOURNOIS = 1 #nombre de tournois à exécuter
-DUELS = False #True si on veut faire des duels, False sinon
-NB_DUELS = 2 #nombre de duels à exécuter
+DUELS = True #True si on veut faire des duels, False sinon
+NB_DUELS = 1 #nombre de duels à exécuter
 ################################################
 
 # ---- ---- ---- ---- ---- ----
@@ -138,6 +138,12 @@ def main():
     for i in range(0,2):
         for wall in walls[i]:
             initWallsPos[i].append(wall.get_rowcol())
+    
+    #priors à utiliser en fonction des stratégies
+    priors = {
+        "move_strat":{'move':4,'wall':1},
+        "random_strat":{'move':1,'wall':1},
+    }
 
     global STRATEGIES_A_TESTER
 
@@ -179,7 +185,10 @@ def main():
                             walls[s][p].set_rowcol(row,col)
                             p+=1
 
-                    board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax)
+                    #initialise le compte d'actions pour chaque joueur (prior) en fonction de la stratégie
+                    nbActions = [priors.get(match[0].__name__, {'move':1,'wall':1}), priors.get(match[1].__name__, {'move':1,'wall':1})]
+                    
+                    board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax, nbActions)
                     
                     # mise à jour du plateau de jeu
                     game.mainiteration() 

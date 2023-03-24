@@ -3,7 +3,7 @@ from minimax import adjusted_dist
 from collections import deque
 
 class Board:
-    def __init__(self, posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax, n_players=2):
+    def __init__(self, posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax, nbActions, n_players=2):
         self.n_players = n_players
         self.posPlayers = posPlayers # positions des joueurs
         self.index_walls_players = index_walls_players
@@ -17,6 +17,7 @@ class Board:
         self.cMin = cMin
         self.cMax = cMax
         self.last_moves = [deque(maxlen=2), deque(maxlen=2)]  # Stocke les dernier mouvements pour chaque joueur
+        self.nbActions = nbActions
 
     def is_valid_move(self, move):
         # vérifie si le mouvement est valide
@@ -31,11 +32,13 @@ class Board:
             self.posWalls[player][self.index_walls_players[player]] = (x1,y1)
             self.posWalls[player][self.index_walls_players[player]+1] = (x2,y2)
             self.index_walls_players[player] += 2
+            self.nbActions[player]["wall"] += 1
 
         #si la prochaine action préconisée par la stratégie est de se déplacer
         elif decision == "move" :
             row,col = coords
             self.posPlayers[player]=(row,col) #mise a jour de la position du joueur
+            self.nbActions[player]["move"] += 1
         
         self.last_moves[player].append(move)
 

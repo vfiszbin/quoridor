@@ -64,3 +64,37 @@ def adapt_strat_evaluate(board, player):
     value = opponent_distance - player_distance
 
     return value
+
+
+def fictitious(board):
+    matGains ={'move':{'move':7,'wall':10},'wall':{'move':2,'wall':7}}
+    actions = ['move','wall']
+
+    expectedGain = {'move':0,'wall':0}
+    bestAction = actions[0]
+    bestGain =0
+    nbTotalActions = board.nbActions[board.joueur_tour]["move"] + board.nbActions[board.joueur_tour]["wall"]
+
+    for actionMe in actions: 
+        for actionOther in actions: 
+            expectedGain[actionMe] += (board.nbActions[board.joueur_tour][actionMe]/nbTotalActions)*matGains[actionMe][actionOther]
+        if expectedGain[actionMe]>bestGain:
+            bestAction=actionMe
+            bestGain=expectedGain[actionMe]
+
+    if bestAction == "move": #avancer
+        path = find_shortest_path_to_objective(board, board.joueur_tour)
+        # on fait bouger le joueur 1 d'une case vers son objectif
+        # en suivant le chemin trouve avec A* 
+        row,col = path[1]
+        return ("move", (row,col))
+
+    else : #poser un mur
+        path = find_shortest_path_to_objective(board, 1 - board.joueur_tour) #chemin de l'adversaire
+        wall_coords = attempt_wall_placement(board, board.joueur_tour, path) #on essaye de placer un mur pour bloquer l'adversaire
+        if wall_coords != None: #on a réussi à placer un mur
+            return ("wall", wall_coords)
+        else: #on n'a pas réussi à placer un mur, on avance vers l'objectif
+            path = find_shortest_path_to_objective(board, board.joueur_tour)
+            row,col = path[1]
+            return ("move", (row,col))
