@@ -177,19 +177,18 @@ def stats_duels(participants, nb_matchs_gagnes, nb_matchs_joues, matrice_victoir
 	print()
 	for participant in participants:
 		nb_victoires_matchs = nb_matchs_gagnes.get(participant, 0)
-		nb_matchs = nb_matchs_joues[participant]
+		nb_matchs = nb_matchs_joues.get(participant, 0)
 		taux_victoires_matchs = (nb_victoires_matchs / nb_matchs) * 100
-		print("La stratégie {} a gagné {} matchs sur {} ({}%)".format(participant.__name__, nb_victoires_matchs, nb_matchs, taux_victoires_matchs))
-
+		print(f"La stratégie {participant.__name__} a gagné {nb_victoires_matchs} matchs sur {nb_matchs} ({taux_victoires_matchs:.2f}%)")
 
 def stats_tournois(participants, nb_matchs_gagnes, nb_matchs_joues, nb_tournois_gagnes, nb_tournois):
 	'''Calcule et affiche les statistiques à la fin des tournois'''
 	print("\n=====================================\n")
 	print("======Statistiques des tournois======")
 	for participant in participants:
-		nb_victoires_matchs = nb_matchs_gagnes[participant]
-		nb_matchs = nb_matchs_joues[participant]
+		nb_victoires_matchs = nb_matchs_gagnes.get(participant, 0)
+		nb_matchs = nb_matchs_joues.get(participant, 0)
 		taux_victoires_matchs = (nb_victoires_matchs / nb_matchs) * 100
-		nb_victoires_tournois = nb_tournois_gagnes[participant]
+		nb_victoires_tournois = nb_tournois_gagnes.get(participant, 0)
 		taux_victoires_tournois = (nb_victoires_tournois / nb_tournois) * 100
-		print("La stratégie {} a gagné {} matchs sur {} ({}%) et {} tournois sur {} ({}%)".format(participant.__name__, nb_victoires_matchs, nb_matchs, taux_victoires_matchs, nb_victoires_tournois, nb_tournois, taux_victoires_tournois))
+		print(f"La stratégie {participant.__name__} a gagné {nb_victoires_matchs} matchs sur {nb_matchs} ({taux_victoires_matchs:.2f}%) et {nb_victoires_tournois} tournois sur {nb_tournois} ({taux_victoires_tournois:.2f}%)")

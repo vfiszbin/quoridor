@@ -29,12 +29,12 @@ from Board import Board
 
 ### VARIABLES GLOBALES POUR PARAMETRER LE JEU ###
 #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-strategiesATester = [random_strat, adapt_strat]
-TOURNOIS = False #True si on veut faire des tournois, False sinon
+STRATEGIES_A_TESTER = [random_strat, adapt_strat, minimax_strat]
+TOURNOIS = True #True si on veut faire des tournois, False sinon
 NB_TOURNOIS = 1 #nombre de tournois à exécuter
-DUELS = True #True si on veut faire des duels, False sinon
-NB_DUELS = 3 #nombre de duels à exécuter
-
+DUELS = False #True si on veut faire des duels, False sinon
+NB_DUELS = 2 #nombre de duels à exécuter
+################################################
 
 # ---- ---- ---- ---- ---- ----
 # ---- Main                ----
@@ -139,17 +139,17 @@ def main():
         for wall in walls[i]:
             initWallsPos[i].append(wall.get_rowcol())
 
-    global strategiesATester
+    global STRATEGIES_A_TESTER
 
     if DUELS == True:
-        print ("\nDébut des duels avec les participants suivants: {}".format([strat.__name__ for strat in strategiesATester]))
-        matrice_victoires = np.zeros((len(strategiesATester), len(strategiesATester))) #matrice qui va contenir le nombre de victoires de chaque strategie contre chaque autre
+        print ("\nDébut des duels avec les participants suivants: {}".format([strat.__name__ for strat in STRATEGIES_A_TESTER]))
+        matrice_victoires = np.zeros((len(STRATEGIES_A_TESTER), len(STRATEGIES_A_TESTER))) #matrice qui va contenir le nombre de victoires de chaque strategie contre chaque autre
         nb_matchs_gagnes = dict() #dictionnaire qui va contenir le nombre de matchs gagnes pour chaque strategie
         nb_matchs_joues = dict() #dictionnaire qui va contenir le nombre de matchs joues pour chaque strategie
         #Chaque stratégie va affronter toutes les autres
-        for i in range(len(strategiesATester)):
-            for j in range(i + 1, len(strategiesATester)):
-                match = [strategiesATester[i], strategiesATester[j]]
+        for i in range(len(STRATEGIES_A_TESTER)):
+            for j in range(i + 1, len(STRATEGIES_A_TESTER)):
+                match = [STRATEGIES_A_TESTER[i], STRATEGIES_A_TESTER[j]]
                 for d in range(NB_DUELS):
                     match_over = False
                     vainqueur = None
@@ -227,7 +227,7 @@ def main():
                         nb_matchs_joues[match[vainqueur]] = nb_matchs_joues.get(match[vainqueur], 0) + 1
                         nb_matchs_joues[match[1-vainqueur]] = nb_matchs_joues.get(match[1-vainqueur], 0) + 1
 
-                        if strategiesATester[i] == match[vainqueur]:
+                        if STRATEGIES_A_TESTER[i] == match[vainqueur]:
                             matrice_victoires[i][j] += 1
                         else:
                             matrice_victoires[j][i] += 1
@@ -236,7 +236,7 @@ def main():
                         nb_matchs_joues[match[0]] = nb_matchs_joues.get(match[0], 0) + 1
                         nb_matchs_joues[match[1]] = nb_matchs_joues.get(match[1], 0) + 1
         #affiche les stats des duels                 
-        stats_duels(strategiesATester, nb_matchs_gagnes, nb_matchs_joues, matrice_victoires)
+        stats_duels(STRATEGIES_A_TESTER, nb_matchs_gagnes, nb_matchs_joues, matrice_victoires)
             
 
     
@@ -248,13 +248,15 @@ def main():
         nb_tournois_gagnes = dict() #dictionnaire qui va contenir le nombre de tournois gagnes pour chaque strategie
         nb_matchs_gagnes = dict() #dictionnaire qui va contenir le nombre de matchs gagnes pour chaque strategie
         nb_matchs_joues = dict() #dictionnaire qui va contenir le nombre de matchs joues pour chaque strategie
+        
 
-        print ("\nDébut des tournois avec les participants suivants: {}".format([strat.__name__ for strat in strategiesATester]))
+        print ("\nDébut des tournois avec les participants suivants: {}".format([strat.__name__ for strat in STRATEGIES_A_TESTER]))
         for t in range(NB_TOURNOIS): #on peut lancer plusieurs tournois
             print(f"\n======TOURNOI {t+1}======")
+            strategies = copy.deepcopy(STRATEGIES_A_TESTER)
             ###Déroulement du tournoi###
             while True:
-                matchs = genere_match(strategiesATester)
+                matchs = genere_match(strategies)
                 vainqueurs = []
                 for match in matchs :
                     #Si c'est un joueur seul car nombre impair de joueurs, il gagne d'office lors de ce round
@@ -352,10 +354,10 @@ def main():
                     break
                 #S'il reste plusieurs stratégies en lice, on passe au round suivant du tournoi
                 else:
-                    strategiesATester = vainqueurs
+                    strategies = vainqueurs
         
         #affiche les stats du tournoi
-        stats_tournois(strategiesATester, nb_matchs_gagnes, nb_matchs_joues, nb_tournois_gagnes, NB_TOURNOIS)
+        stats_tournois(STRATEGIES_A_TESTER, nb_matchs_gagnes, nb_matchs_joues, nb_tournois_gagnes, NB_TOURNOIS)
     
     pygame.quit()
     
