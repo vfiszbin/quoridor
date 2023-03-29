@@ -50,10 +50,11 @@ def legal_wall_position(board, pos):
 	board.posWalls[board.joueur_tour][board.index_walls_players[board.joueur_tour]] = (row,col)
 	board.index_walls_players[board.joueur_tour] += 1
 
-	path0 = find_shortest_path_to_objective(board, 0)
-	path1 = find_shortest_path_to_objective(board, 1)
+	#cherche s'il existe toujour un chemin vers l'objectif pour chaque joueur
+	path0 = find_shortest_path_to_objective(board, 0, board.closest_objectives[0])
+	path1 = find_shortest_path_to_objective(board, 1, board.closest_objectives[1])
 
-	if path0[-1] != board.objectifs[0] or path1[-1] != board.objectifs[1]:
+	if path0[-1] != board.closest_objectives[0] or path1[-1] != board.closest_objectives[1]:
 		#supprime directement le mur temporaire si l'emplacement est illégal
 		board.index_walls_players[board.joueur_tour] -= 1
 		board.posWalls[board.joueur_tour][board.index_walls_players[board.joueur_tour]] = (x_prec,y_prec)
@@ -131,7 +132,7 @@ def attempt_wall_placement(board, player, opponent_path):
 #-------------------------------
 
 
-def find_shortest_path_to_objective(board, joueur_tour):        
+def find_shortest_path_to_objective(board, joueur_tour, objectif):        
 	g = np.ones((board.nbLignes, board.nbCols),dtype=bool)  # une matrice remplie par defaut a True  
 	for w in board.posWalls[0] + board.posWalls[1]:            # on met False quand murs
 		g[w]=False
@@ -144,10 +145,47 @@ def find_shortest_path_to_objective(board, joueur_tour):
 		g[i][1]=False
 		g[i][board.nbLignes-1]=False
 		g[i][board.nbLignes-2]=False
-	p = ProblemeGrid2D(board.posPlayers[joueur_tour], board.objectifs[joueur_tour], g, 'manhattan')
+	p = ProblemeGrid2D(board.posPlayers[joueur_tour], objectif, g, 'manhattan')
 	path = probleme.astar(p,verbose=False)
 	return path
 
+def find_shortest_path_to_closest_objective(board, joueur_tour):
+	'''Trouve le plus court chemin vers la case de la ligne adverse la plus proche (l'objectif)'''
+	#on trouve la case de la ligne adverse la plus proche à vol d'oiseau
+	ligne_adverse = board.lMin if joueur_tour == 1 else board.lMax - 1
+	case_plus_proche_vol_oiseau = (ligne_adverse, board.posPlayers[joueur_tour][1])
+	path_to_case_plus_proche_vol_oiseau = find_shortest_path_to_objective(board, joueur_tour, case_plus_proche_vol_oiseau)
+
+	dist_min = len(path_to_case_plus_proche_vol_oiseau)
+	path_min = path_to_case_plus_proche_vol_oiseau
+
+	#on regarde ensuite si les cases à gauche de la case la plus proche à vol d'oiseau sont plus proches
+	#on arrête de chercher dès qu'on trouve une case plus éloignée et non plus proche
+	col = case_plus_proche_vol_oiseau[1] - 1
+	while col >= board.cMin:
+		case = (ligne_adverse, col)
+		path = find_shortest_path_to_objective(board, joueur_tour, case)
+		if len(path) < dist_min:
+			dist_min = len(path)
+			path_min = path
+		else:
+			break
+		col -= 1
+	
+	#on fait de même pour les cases à droite de la case la plus proche à vol d'oiseau
+	col = case_plus_proche_vol_oiseau[1] + 1
+	while col <= board.cMax:
+		case = (ligne_adverse, col)
+		path = find_shortest_path_to_objective(board, joueur_tour, case)
+		if len(path) < dist_min:
+			dist_min = len(path)
+			path_min = path
+		else:
+			break
+		col += 1
+
+	return path_min
+	
 #-------------------------------
 # Fonctions permettant de récupérer les listes des coordonnées
 # d'un ensemble d'objets murs ou joueurs

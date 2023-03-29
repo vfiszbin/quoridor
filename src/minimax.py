@@ -1,4 +1,3 @@
-from utils import find_shortest_path_to_objective, wallStates, legal_wall_position
 import copy
 
 
@@ -8,8 +7,8 @@ def evaluate(board, player, maximizing_player):
     else:
         player_max = 1 - player
 
-    player_distance = len(find_shortest_path_to_objective(board, player_max))
-    opponent_distance = len(find_shortest_path_to_objective(board, 1 - player_max))
+    player_distance = len(board.paths_to_closest_objective[player_max])
+    opponent_distance = len(board.paths_to_closest_objective[1 - player_max])
 
     # Calcul de la valeur : plus l'adveraire est loin de son objectif et plus le joueur est proche du sien, plus la valeur est grande
     # Il faut que le joueur cherche à s'approcher de son objectif tout en rendant la position de l'adversaire moins favorable

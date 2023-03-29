@@ -29,7 +29,7 @@ from Board import Board
 
 ### VARIABLES GLOBALES POUR PARAMETRER LE JEU ###
 #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-STRATEGIES_A_TESTER = [move_strat, fictitious]
+STRATEGIES_A_TESTER = [minimax_strat, adapt_strat]
 TOURNOIS = False #True si on veut faire des tournois, False sinon
 NB_TOURNOIS = 1 #nombre de tournois à exécuter
 DUELS = True #True si on veut faire des duels, False sinon
@@ -122,9 +122,6 @@ def main():
     allObjectifs = ([(ligneObjectif[0],i) for i in range(cMin,cMax)],[(ligneObjectif[1],i) for i in range(cMin,cMax)])
     print("Tous les objectifs joueur 0", allObjectifs[0])
     print("Tous les objectifs joueur 1", allObjectifs[1])
-    objectifs =  (allObjectifs[0][random.randint(cMin,cMax-3)], allObjectifs[1][random.randint(cMin,cMax-3)])
-    print("Objectif joueur 0 choisi au hasard", objectifs[0])
-    print("Objectif joueur 1 choisi au hasard", objectifs[1])
 
     #-------------------------------
     # Lancement des duels entre les stratégies
@@ -188,7 +185,7 @@ def main():
                     #initialise le compte d'actions pour chaque joueur (prior) en fonction de la stratégie
                     nbActions = [priors.get(match[0].__name__, {'move':1,'wall':1}), priors.get(match[1].__name__, {'move':1,'wall':1})]
                     
-                    board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax, nbActions)
+                    board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, nbLignes, nbCols, lMin, lMax, cMin, cMax, nbActions)
                     
                     # mise à jour du plateau de jeu
                     game.mainiteration() 
@@ -212,8 +209,8 @@ def main():
                             row,col = coords
                             players[board.joueur_tour].set_rowcol(row,col)
 
-                            #vérifie si le joueur a atteint sa case objectif
-                            if (row,col) == objectifs[board.joueur_tour]:
+                            #vérifie si le joueur a atteint une case objectif
+                            if (row,col) in allObjectifs[board.joueur_tour]:
                                 vainqueur = board.joueur_tour
                                 match_over = True 
 
@@ -301,7 +298,7 @@ def main():
                                 walls[i][j].set_rowcol(row,col)
                                 j+=1
 
-                        board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, objectifs, nbLignes, nbCols, lMin, lMax, cMin, cMax)
+                        board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, nbLignes, nbCols, lMin, lMax, cMin, cMax)
                         
                         # mise à jour du plateau de jeu
                         game.mainiteration() 
@@ -325,8 +322,8 @@ def main():
                                 row,col = coords
                                 players[board.joueur_tour].set_rowcol(row,col)
 
-                                #vérifie si le joueur a atteint sa case objectif
-                                if (row,col) == objectifs[board.joueur_tour]:
+                                #vérifie si le joueur a atteint une case objectif
+                                if (row,col) in allObjectifs[board.joueur_tour]:
                                     vainqueur = board.joueur_tour
                                     match_over = True 
 

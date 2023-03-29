@@ -1,5 +1,5 @@
 import random
-from utils import find_random_wall_location, find_shortest_path_to_objective, attempt_wall_placement
+from utils import find_random_wall_location, attempt_wall_placement
 
 #-------------------------------
 # Stratégies
@@ -14,7 +14,7 @@ def random_strat(board):
     #le joueur se déplace vers son objectif
     else :
 
-        path = find_shortest_path_to_objective(board, board.joueur_tour)
+        path = board.paths_to_closest_objective[board.joueur_tour]
 
         # on fait bouger le joueur 1 d'une case vers son objectif
         # en suivant le chemin trouve avec A* 
@@ -23,7 +23,7 @@ def random_strat(board):
 
 def move_strat(board):
     '''Avance toujours vers l'objectif sans placer de murs'''
-    path = find_shortest_path_to_objective(board, board.joueur_tour)
+    path = board.paths_to_closest_objective[board.joueur_tour]
 
     # on fait bouger le joueur 1 d'une case vers son objectif
     # en suivant le chemin trouve avec A* 
@@ -37,16 +37,16 @@ def adapt_strat(board):
     value = adapt_strat_evaluate(board, board.joueur_tour)
 
     if value >= 0: #le joueur a l'avantage et doit avancer, ou il n'a plus de murs
-        path = find_shortest_path_to_objective(board, board.joueur_tour)
+        path = board.paths_to_closest_objective[board.joueur_tour]
         row,col = path[1]
         return ("move", (row,col))
     else: #le joueur n'a pas l'avantage et/ou doit poser un mur
-        path = find_shortest_path_to_objective(board, 1 - board.joueur_tour) #chemin de l'adversaire
+        path = board.paths_to_closest_objective[1 - board.joueur_tour] #chemin de l'adversaire
         wall_coords = attempt_wall_placement(board, board.joueur_tour, path) #on essaye de placer un mur pour bloquer l'adversaire
         if wall_coords != None: #on a réussi à placer un mur
             return ("wall", wall_coords)
         else: #on n'a pas réussi à placer un mur, on avance vers l'objectif
-            path = find_shortest_path_to_objective(board, board.joueur_tour)
+            path = board.paths_to_closest_objective[board.joueur_tour]
             row,col = path[1]
             return ("move", (row,col))
 
@@ -57,8 +57,8 @@ def adapt_strat_evaluate(board, player):
     if board.index_walls_players[player] == len(board.posWalls[player]):
         return 1
     
-    player_distance = len(find_shortest_path_to_objective(board, player))
-    opponent_distance = len(find_shortest_path_to_objective(board, 1 - player))
+    player_distance = len(board.paths_to_closest_objective[player])
+    opponent_distance = len(board.paths_to_closest_objective[1 - player])
 
     # Calcul de la valeur : plus l'adveraire est loin de son objectif et plus le joueur est proche du sien, plus la valeur est grande
     value = opponent_distance - player_distance
@@ -83,18 +83,18 @@ def fictitious(board):
             bestGain=expectedGain[actionMe]
 
     if bestAction == "move": #avancer
-        path = find_shortest_path_to_objective(board, board.joueur_tour)
+        path = board.paths_to_closest_objective[board.joueur_tour]
         # on fait bouger le joueur 1 d'une case vers son objectif
         # en suivant le chemin trouve avec A* 
         row,col = path[1]
         return ("move", (row,col))
 
     else : #poser un mur
-        path = find_shortest_path_to_objective(board, 1 - board.joueur_tour) #chemin de l'adversaire
+        path = board.paths_to_closest_objective[1 - board.joueur_tour] #chemin de l'adversaire
         wall_coords = attempt_wall_placement(board, board.joueur_tour, path) #on essaye de placer un mur pour bloquer l'adversaire
         if wall_coords != None: #on a réussi à placer un mur
             return ("wall", wall_coords)
         else: #on n'a pas réussi à placer un mur, on avance vers l'objectif
-            path = find_shortest_path_to_objective(board, board.joueur_tour)
+            path = board.paths_to_closest_objective[board.joueur_tour]
             row,col = path[1]
             return ("move", (row,col))
