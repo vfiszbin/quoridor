@@ -16,7 +16,7 @@ Nous avons réparti les fonctions et classes de notre projet dans des fichiers d
 
 ### Instances de Board
 Nous avons fait le choix de définir une classe Board qui représente l'état du plateau de jeu à un instant t. 
-La attributs de la classe Board sont toutes les informations nécessaire au déroulement de la partie, ensemble ils reflètent l'état du jeu à un moment donné.
+Les attributs de la classe Board sont toutes les informations nécessaires au déroulement de la partie, ensemble ils reflètent l'état du jeu à un moment donné.
 Cela nous permet par exemple de créer une instance de Board fraiche lorsqu'une nouvelle partie démarre afin de ne pas "mélanger" les informations des différentes parties au cours d'une séquence de parties.
 
 Dans notre implémentation de minimax, la classe Board est aussi particulièrement utile : puisque chaque noeud de l'arbre minimax est censé représenter un état de jeu particulier, nous créons une instance de Board pour chaque noeud afin de représenter cet état de jeu.
