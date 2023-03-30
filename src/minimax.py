@@ -10,6 +10,10 @@ def evaluate(board, player, maximizing_player):
     player_distance = len(board.paths_to_closest_objective[player_max])
     opponent_distance = len(board.paths_to_closest_objective[1 - player_max])
 
+    #Détecte une défaite imminente
+    if opponent_distance <= 2:
+        return -100 #score très bas pour encourager une alternative
+    
     # Calcul de la valeur : plus l'adveraire est loin de son objectif et plus le joueur est proche du sien, plus la valeur est grande
     # Il faut que le joueur cherche à s'approcher de son objectif tout en rendant la position de l'adversaire moins favorable
     value = opponent_distance - player_distance

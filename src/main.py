@@ -297,8 +297,11 @@ def main():
                                 row,col = initWallsPos[i][j]
                                 walls[i][j].set_rowcol(row,col)
                                 j+=1
+                        
+                        #initialise le compte d'actions pour chaque joueur (prior) en fonction de la stratégie
+                        nbActions = [priors.get(match[0].__name__, {'move':1,'wall':1}), priors.get(match[1].__name__, {'move':1,'wall':1})]
 
-                        board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, nbLignes, nbCols, lMin, lMax, cMin, cMax)
+                        board = Board(posPlayers, posWalls, index_walls_players, joueur_tour, nbLignes, nbCols, lMin, lMax, cMin, cMax, nbActions)
                         
                         # mise à jour du plateau de jeu
                         game.mainiteration() 

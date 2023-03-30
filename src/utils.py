@@ -174,7 +174,7 @@ def find_shortest_path_to_closest_objective(board, joueur_tour):
 	
 	#on fait de même pour les cases à droite de la case la plus proche à vol d'oiseau
 	col = case_plus_proche_vol_oiseau[1] + 1
-	while col <= board.cMax:
+	while col < board.cMax:
 		case = (ligne_adverse, col)
 		path = find_shortest_path_to_objective(board, joueur_tour, case)
 		if len(path) < dist_min:

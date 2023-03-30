@@ -47,9 +47,9 @@ class Board:
             self.nbActions[player]["move"] += 1
             self.paths_to_closest_objective[player].pop(0) #on avancé d'une case dans le chemin le plus court vers l'objectif
 
-            #on recalcule les chemins les plus courts vers les objectifs
-            self.paths_to_closest_objective = [find_shortest_path_to_closest_objective(self, 0), find_shortest_path_to_closest_objective(self, 1)]
-            self.closest_objectives = [self.paths_to_closest_objective[0][-1], self.paths_to_closest_objective[1][-1]]
+            #on recalcule les chemin le plus court vers les objectifs
+            self.paths_to_closest_objective[player] = find_shortest_path_to_closest_objective(self, player) #pas besoin de recalculer celui de l'autre joueur
+            self.closest_objectives[player] = self.paths_to_closest_objective[player][-1]
         
         self.last_moves[player].append(move)
 
@@ -73,9 +73,12 @@ class Board:
         possible_moves = []
         pos_Walls = self.posWalls[0] + self.posWalls[1]
         # Mouvement
-        for adj_pos in self.get_adjacent_positions(player_pos):
-            if adj_pos not in pos_Walls: #vérifie si un mur ne bloque pas la position 
-                possible_moves.append(("move", adj_pos))
+        if walls_around_opponent:
+            possible_moves.append(("move", self.paths_to_closest_objective[player][1]))
+        else:
+            for adj_pos in self.get_adjacent_positions(player_pos):
+                if adj_pos not in pos_Walls: #vérifie si un mur ne bloque pas la position 
+                    possible_moves.append(("move", adj_pos))
 
         # Placement des murs
         if self.index_walls_players[player] < (len(self.posWalls[player]) - 1) : #si le joueur peut encore placer des murs
