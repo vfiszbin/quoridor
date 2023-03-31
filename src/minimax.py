@@ -106,7 +106,7 @@ def adjusted_depth(board, base_depth):
     # Augmenter la depth en fonction du pourcentage de murs placés
     # Par exemple, ajouter 1 à la profondeur de base lorsque 50 % des murs sont placés,
     # et ajouter 2 lorsque 75 % des murs sont placés ...
-    additional_depth = int(walls_placed_percentage * 1)
+    additional_depth = int(walls_placed_percentage * 3)
     new_depth = base_depth + additional_depth
 
     return new_depth
@@ -123,7 +123,7 @@ def adjusted_dist(board, base_dist):
     return new_dist
 
 
-def minimax_strat(board, depth=3, alpha_beta = True, walls_around_opponent = False):
+def minimax_strat(board, depth=5, alpha_beta = True, walls_around_opponent = False):
     return get_best_move(board, board.joueur_tour, depth, alpha_beta, walls_around_opponent)
 
 def minimax_strat_walls_around_opponent(board, depth=2, alpha_beta = True, walls_around_opponent = True):
