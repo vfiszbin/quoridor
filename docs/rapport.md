@@ -107,8 +107,8 @@ Cependant, un des inconvénients de cette stratégie est que les prédicttions f
 Plutôt que de se baser uniquement sur coups joués précédemment, on suppose que le joueur connait la stratégie de son adversaire, et peut affiner la distribution de probabilité supposée de son adversaire et ainsi avoir une meilleure prédiction.
 
 Un autre inconvénient rencontré dans ce projet est le choix des gains initiaux sur les actions. Il n'existe pas une unique façon de choisir les gains initiaux.
-Les gains initiaux peuvent être choisis de manière aléatoire dans un certain intervalle de valeurs. Cette approche est simple et rapide, mais elle peut ne pas être optimale pour la convergence.
-Les gains initiaux peuvent être basés sur les résultats des itérations précédentes du jeu. Par exemple, les gains initiaux pourraient être les moyennes des résultats des itérations précédentes. Mais le problème de cette approche est que le joueur n'aura pas le temps d'affiner ses prédictions que le jeu sera déjà terminé.
+	- Les gains initiaux peuvent être choisis de manière aléatoire dans un certain intervalle de valeurs. Cette approche est simple et rapide, mais elle peut ne pas être optimale pour la convergence.
+	- Les gains initiaux peuvent être basés sur les résultats des itérations précédentes du jeu. Par exemple, les gains initiaux pourraient être les moyennes des résultats des itérations précédentes. Mais le problème de cette approche est que le joueur n'aura pas le temps d'affiner ses prédictions que le jeu sera déjà terminé.
 
 ## Description des résultats
 Comparaison entre les stratégies. Bien indiquer les cartes utilisées.
