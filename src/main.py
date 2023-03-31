@@ -29,10 +29,10 @@ from Board import Board
 
 ### VARIABLES GLOBALES POUR PARAMETRER LE JEU ###
 #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-STRATEGIES_A_TESTER = [minimax_strat_walls_around_opponent, minimax_strat]
-TOURNOIS = False #True si on veut faire des tournois, False sinon
-NB_TOURNOIS = 1 #nombre de tournois à exécuter
-DUELS = True #True si on veut faire des duels, False sinon
+STRATEGIES_A_TESTER = [minimax_strat_walls_around_opponent, minimax_strat, adapt_strat, move_strat, fictitious, random_strat]
+TOURNOIS = True #True si on veut faire des tournois, False sinon
+NB_TOURNOIS = 100 #nombre de tournois à exécuter
+DUELS = False #True si on veut faire des duels, False sinon
 NB_DUELS = 2 #nombre de duels à exécuter entre chaque stratégie
 ################################################
 
@@ -44,11 +44,11 @@ game = Game()
 
 def init(_boardname=None):
     global player,game
-    name = _boardname if _boardname is not None else 'quoridorMap'
+    name = _boardname if _boardname is not None else 'mini-quoridorMap'
     game = Game('./Cartes/' + name + '.json', SpriteBuilder)
     game.O = Ontology(True, 'SpriteSheet-32x32/tiny_spritesheet_ontology.csv')
     game.populate_sprite_names(game.O)
-    game.fps = 5  # frames per second
+    game.fps = 100  # frames per second
     game.mainiteration()
     player = game.player
     
