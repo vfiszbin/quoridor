@@ -168,11 +168,11 @@ Lire dans cet ordre : ligne->colonne. Par exemple minimax_strat_walls_around_opp
 | fictitious                     |                   0                 |       0       |      0      |      6     |      0     |      10      |
 | random_strat                   |                   0                 |       0       |      1      |      0     |      0     |      0       |
 
-La stratégie minimax_strat_walls_around_opponent a gagné 46 matchs sur 50 (92.00%)
-La stratégie minimax_strat a gagné 43 matchs sur 50 (86.00%)
-La stratégie adapt_strat a gagné 30 matchs sur 50 (60.00%)
-La stratégie move_strat a gagné 14 matchs sur 50 (28.00%)
-La stratégie fictitious a gagné 16 matchs sur 50 (32.00%)
+La stratégie minimax_strat_walls_around_opponent a gagné 46 matchs sur 50 (92.00%)\
+La stratégie minimax_strat a gagné 43 matchs sur 50 (86.00%)\
+La stratégie adapt_strat a gagné 30 matchs sur 50 (60.00%)\
+La stratégie move_strat a gagné 14 matchs sur 50 (28.00%)\
+La stratégie fictitious a gagné 16 matchs sur 50 (32.00%)\
 La stratégie random_strat a gagné 1 matchs sur 50 (2.00%)
 
 Pour ces duels chaque stratégie a affronté chaque autre stratégie 10 fois. Avec alternance de la stratégie qui joue en premier. Dans le cas des stratégies déterministes, il n'est pas nécessaire de répéter les matchs autant de fois.
@@ -193,11 +193,11 @@ random_strat perd presque tous ses matchs, ce qui est attendu.
 #### Petite carte
 En réalisant 100 tournois, nous obtenons ces statistiques :
 
-La stratégie minimax_strat_walls_around_opponent a gagné 162 matchs sur 217 (74.65%) et 45 tournois sur 100 (45.00%)
-La stratégie minimax_strat a gagné 174 matchs sur 230 (75.65%) et 44 tournois sur 100 (44.00%)
-La stratégie adapt_strat a gagné 107 matchs sur 196 (54.59%) et 11 tournois sur 100 (11.00%)
-La stratégie move_strat a gagné 31 matchs sur 131 (23.66%) et 0 tournois sur 100 (0.00%)
-La stratégie fictitious a gagné 26 matchs sur 126 (20.63%) et 0 tournois sur 100 (0.00%)
+La stratégie minimax_strat_walls_around_opponent a gagné 162 matchs sur 217 (74.65%) et 45 tournois sur 100 (45.00%)\
+La stratégie minimax_strat a gagné 174 matchs sur 230 (75.65%) et 44 tournois sur 100 (44.00%)\
+La stratégie adapt_strat a gagné 107 matchs sur 196 (54.59%) et 11 tournois sur 100 (11.00%)\
+La stratégie move_strat a gagné 31 matchs sur 131 (23.66%) et 0 tournois sur 100 (0.00%)\
+La stratégie fictitious a gagné 26 matchs sur 126 (20.63%) et 0 tournois sur 100 (0.00%)\
 La stratégie random_strat a gagné 0 matchs sur 100 (0.00%) et 0 tournois sur 100 (0.00%)
 
 Cette fois le taux de victoire de minimax_strat (75.65%) est très légèrement supérieure à celui de minimax_strat_walls_around_opponent (74.65%), lors de tous les tournois, elle a présenté un meilleur ratio de victoires. Ces chiffres varient car dans chaque tournoi les matchs sont aléatoires et lorsqu'il y a un nombre impair de participants dans un round, l'un d'entre eux ne joue pas et est directement qualifié pour le round suivant.

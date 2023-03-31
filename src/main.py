@@ -29,10 +29,10 @@ from Board import Board
 
 ### VARIABLES GLOBALES POUR PARAMETRER LE JEU ###
 #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-STRATEGIES_A_TESTER = [minimax_strat_walls_around_opponent, minimax_strat, adapt_strat, move_strat, fictitious, random_strat]
-TOURNOIS = True #True si on veut faire des tournois, False sinon
-NB_TOURNOIS = 100 #nombre de tournois à exécuter
-DUELS = False #True si on veut faire des duels, False sinon
+STRATEGIES_A_TESTER = [adapt_strat, minimax_strat_walls_around_opponent]
+TOURNOIS = False #True si on veut faire des tournois, False sinon
+NB_TOURNOIS = 10 #nombre de tournois à exécuter
+DUELS = True #True si on veut faire des duels, False sinon
 NB_DUELS = 2 #nombre de duels à exécuter entre chaque stratégie
 ################################################
 
@@ -44,7 +44,7 @@ game = Game()
 
 def init(_boardname=None):
     global player,game
-    name = _boardname if _boardname is not None else 'mini-quoridorMap'
+    name = _boardname if _boardname is not None else 'quoridorMap'
     game = Game('./Cartes/' + name + '.json', SpriteBuilder)
     game.O = Ontology(True, 'SpriteSheet-32x32/tiny_spritesheet_ontology.csv')
     game.populate_sprite_names(game.O)
@@ -55,7 +55,7 @@ def init(_boardname=None):
 def main():
 
     #for arg in sys.argv:
-    iterations = 100 # default
+    iterations = 200 # default
     if len(sys.argv) == 2:
         iterations = int(sys.argv[1])
     print ("Iterations: ")
