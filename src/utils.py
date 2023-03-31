@@ -91,7 +91,8 @@ def find_random_wall_location(board):
 
 
 def attempt_wall_placement(board, player, opponent_path):
-    '''Retourne True si le mur peut être placé à la position pos horizontalement ou verticalement, False sinon'''
+    '''Retourne les coodonnées d'un mur si le mur peut être placé à la position pos horizontalement ou verticalement, None sinon.
+	La fonction va choisir une mur horizontal ou vertical en fonction de l'orientation de l'adversaire'''
     if len(opponent_path) < 2: #si l'adversaire ne bouge plus, on ne peut pas placer de mur
         return None
     current_row, current_col = opponent_path[0]

@@ -48,6 +48,11 @@ Ces optimisations sont importantes car cette opération est fréquemment utilis�
 
 ### Duels
 Afin de comparer la peformance de chaque stratégie par rapport à toutes les autres statégies, nous avons mis en place un système de "duels". Nous n'avons qu'à spécifier les stratégies à tester dans une liste de stratégies et le nombre de duels souhaités, et le programme va se charger d'organiser des matchs de telle façon que chaque stratégie va affronter toutes les autres stratégies le nombre voulu de fois.
+
+Pour avoir des résultats plus représentatifs de la perforamce de chaque stratégie nous alternons un match sur deux le joueur qui commence, de cette façon, on s'assure que lorsque deux stratégies s'affrontent il y aura autant de match où l'une commence à jouer que de matchs où l'autre commence à jouer. Cette façon de faire nous paraît plus équitable dans la mesure où le joueur qui démarre peut être avantagé car il peut progresser plus rapidement vers son objectif. Par exemple, si les deux joueurs ne font qu'avancer vers leur objectif, le joueur qui démarre gagnera toujours. 
+
+Alterner le joueur qui démarre change aussi le déroulement de la partie avec des stratégies déterministes : si deux stratégies déterministes s'affrontent uniquement dans un sens (l'une démarre, l'autre joue en second), le résultat sera toujours le même, alors qu'inverser l'ordre de jeu permet de modifier le déroulement de la partie.
+
 Des statistiques sur les victoires des stratégies sont récupérées lors des duels et affichées dans un résumé statistique sur le terminal. On peut y trouver une matrice du nombre de victoire de chaque stratégie contre chaque autre stratégie, ainsi qu'un résumé du nombre et du taux de victoire de chaque stratégie.
 ### Tournois
 Pour tester nos stratégies et comparer leurs performances, nous avons aussi implémenté un système de tournoi qui, en fonction de la liste des stratégies à tester et du nombre de tournois voulus, va organiser des matchs entre les stratégies. A chaque "round" du tournoi, toutes les stratégies sont assignées à un match contre un adversaire aléatoire. Les perdants sont éjectés du tournoi et les vainqueurs peuvent continuer au round suivant où un nouvel adversaire aléatoire leur est assigné. Le nombre de stratégies en compétitition diminue progressivement jusqu'à un match final dont une seule stratégie sortira gagnante.
@@ -70,6 +75,25 @@ Ici, le joueur choisit systématiquement d'avancer, il ne pose jamais de mur. Il
 A nouveau, nous n'attendons pas de cette stratégie simple un fort taux de victoire, mais il s'agit d'un point de comparaison pour mesurer la performance des autres stratégies. Car contrairement à la stratégie random, gagner contre la stratégie move implique souvent de poser un ou plusieurs murs intelligemment pour retarder le joueur move et l'empêcher d'atteindre son objectif trop rapidement.
 
 ### Adapt
+Cette stratégie, bien que simple, est un peu plus élaborée que les deux précédentes. Elle repose sur le score d'une fonction d'évaluation.
+
+Au début de son tour, le joueur évalue la situation de jeu en executant une fonction d'évaluation. La formule utilisée dans cette fonction est la suivante :
+
+$$ value = opponent\_distance - player\_distance $$
+Où $opponent\_distance$ est la distance de l'adversaire par rapport à son objectif (la case de la ligne adverse la plus proche trouvée avec l'algorithme décrit précédemment), et $player\_distance$ est la distance du joueur par rapport à son objectif.
+
+Avec cette formule, plus la valeur retournée par la fonction d'évaluation est grande, plus l'adveraire est loin de son objectif et/ou plus le joueur est proche du sien.
+Pour prendre une décision, la statégie considère donc à la fois à quelle point elle est proche de la victoire, et à quel point l'adveraire l'est aussi.
+
+- Si la valeur retournée par la fonction d'évaluation est **positive** : le joueur a l'avantage, et il va tenter de préserver son avantage en avancant vers son objectif. La case choisit pour avancer est la prochaine case sur le chemin vers l'objectif le plsu proche.
+- Si la valeur retournée par la fonction d'évaluation est **négative** : le joueur n'a pas l'avantage, s'il ne fait rien pour inverser la situation il va surement perdre, il doit donc poser un mur pour tenter de retarder son adversaire. 
+
+Pour choisir où placer un mur afin de bloquer l'adveraire, nous faisons appel à une fonction qui va tenter de placer un mur (si cela est possible) directement sur la prochaine case du chemin de l'adversaire vers son objectif le plus proche, ce qui assure de ralentir la progression de l'adversaire. Cette fonction va essayer de déterminer s'il convient de placer un mur horizontal ou vertical en fonction de l'orientation de l'adversaire :
+- Si, pour se déplacer de sa case actuelle à la prochaine case sur le chemin vers son objectif le plus proche, l'adversaire doit effectuer un mouvement vertical, on choisit de placer un mur horizontal.
+- Si à l'inverse l'adversaire doit effectuer une mouvement horizontal. on choisit de placer un mur vertical.
+En procédant ainsi on a le plus de chance de bloquer efficacement le déplacement à venir de l'adversaire. C'est une façon efficace et peu couteuse en temps de calcul pour ralentir la progression adverse.
+
+Enfin, s'il n'est pas possible de placer un mur ou si le joueur n'a plus de murs en réserver, il va décider d'avancer vers son objectif.
 
 ### Minimax
 

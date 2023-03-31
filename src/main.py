@@ -29,11 +29,11 @@ from Board import Board
 
 ### VARIABLES GLOBALES POUR PARAMETRER LE JEU ###
 #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-STRATEGIES_A_TESTER = [minimax_strat, adapt_strat]
+STRATEGIES_A_TESTER = [minimax_strat_walls_around_opponent, minimax_strat]
 TOURNOIS = False #True si on veut faire des tournois, False sinon
 NB_TOURNOIS = 1 #nombre de tournois à exécuter
 DUELS = True #True si on veut faire des duels, False sinon
-NB_DUELS = 1 #nombre de duels à exécuter
+NB_DUELS = 2 #nombre de duels à exécuter entre chaque stratégie
 ################################################
 
 # ---- ---- ---- ---- ---- ----
@@ -44,7 +44,7 @@ game = Game()
 
 def init(_boardname=None):
     global player,game
-    name = _boardname if _boardname is not None else 'mini-quoridorMap'
+    name = _boardname if _boardname is not None else 'quoridorMap'
     game = Game('./Cartes/' + name + '.json', SpriteBuilder)
     game.O = Ontology(True, 'SpriteSheet-32x32/tiny_spritesheet_ontology.csv')
     game.populate_sprite_names(game.O)
@@ -152,8 +152,11 @@ def main():
         #Chaque stratégie va affronter toutes les autres
         for i in range(len(STRATEGIES_A_TESTER)):
             for j in range(i + 1, len(STRATEGIES_A_TESTER)):
-                match = [STRATEGIES_A_TESTER[i], STRATEGIES_A_TESTER[j]]
                 for d in range(NB_DUELS):
+                    if d % 2 == 0: #on alterne les joueurs qui commencent
+                        match = [STRATEGIES_A_TESTER[i], STRATEGIES_A_TESTER[j]]
+                    else:
+                        match = [STRATEGIES_A_TESTER[j], STRATEGIES_A_TESTER[i]]
                     match_over = False
                     vainqueur = None
                     print(f"\nMatch: {match[0].__name__} (en haut) vs {match[1].__name__} (en bas)")
