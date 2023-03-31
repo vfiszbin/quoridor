@@ -100,6 +100,13 @@ Enfin, s'il n'est pas possible de placer un mur ou si le joueur n'a plus de murs
 ### Minimax avec placements des murs autour de l'adversaire
 
 ### Fictitious play
+À chaque tour de jeu, le joueur qui adopte cette stratégie met à jour sa propre stratégie en se basant sur l'historique des coups joués jusqu'à présent, en maximisant son gain moyen attendu contre la distribution de probabilité supposée de son adversaire.
+
+Cependant, un des inconvénients de cette stratégie est que les prédicttions faites sur la prochaine action de l'adversaire peuvent être fausses car l'adversaire peut avoir une distribution de probabilité sur ses actions différente de celle supposée.
+
+Plutôt que de se baser uniquement sur coups joués précédemment, on suppose que le joueur connait la stratégie de son adversaire, et peut affiner la distribution de probabilité supposée de son adversaire et ainsi avoir une meilleure prédiction.
+
+Un autre inconvénient rencontré dans ce projet est le choix des gains initiaux sur les actions. Sachant que les gains initiaux doivent être fixes, l'idée est de faire une évaluation sur les résultats des itérations précédentes. Mais le problème de cette approche est que le joueur n'aura pas le temps d'apprendre que le jeu sera dejà terminé .
 
 ## Description des résultats
 Comparaison entre les stratégies. Bien indiquer les cartes utilisées.
