@@ -29,9 +29,9 @@ from Board import Board
 
 ### VARIABLES GLOBALES POUR PARAMETRER LE JEU ###
 #les différentes stratégies que l'on veut tester et qui vont concourir lors des tournois
-STRATEGIES_A_TESTER = [adapt_strat, minimax_strat_walls_around_opponent, minimax_strat, random_strat, move_strat, fictitious]
+STRATEGIES_A_TESTER = [minimax_strat_walls_around_opponent, minimax_strat, adapt_strat, move_strat, fictitious, random_strat]
 TOURNOIS = True #True si on veut faire des tournois, False sinon
-NB_TOURNOIS = 4 #nombre de tournois à exécuter
+NB_TOURNOIS = 1 #nombre de tournois à exécuter
 DUELS = False #True si on veut faire des duels, False sinon
 NB_DUELS = 2 #nombre de duels à exécuter entre chaque stratégie
 ################################################

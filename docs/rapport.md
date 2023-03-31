@@ -114,7 +114,7 @@ Nous ne considérons donc qu'une seule action de pose de mur parmi les actions p
 Le temps de calcul est la problématique principale lors de la création de l'arbre minimax. Idéalement il faudrait laisser l'arbre se construire et gagner en profondeur jusqu'à atteindre les actions de fin de partie, on aurait alors une très bonne vision du jeu jusqu'à la fin de la partie, et on pourrait choisir la prochaine action en conséquence, mais cela impacte trop négativement la performance. Il est donc nécessaire de spécifier une profondeur limite que l'arbre ne peut pas dépasser, cela revient à imposer un "nombre de tours que l'algorithme peut prédire" avant de prendre une décision. Sur notre machine, nous avons opté pour profondeur de 5, qui nous semble être un bon compromis entre pertinence des choix faits par la stratégie et temps de calcul. Avec ce niveau de profondeur, le temps passé par un joueur minimax a décider de sa prochaine action reste rapide.
 Lors de nos tests nous avons constaté qu'une profondeur supérieure accroit considérablement le temps de calcul pour un gain de performance (en taux de victoires) qui est négligeable.
 
-Toujours par souci de performance en terme de temps de calcul, nous avons implémenté un élagage alpha-beta qui permet d'ignorer des branches entières de l'arbre dès que l'on sait qu'un joueur ne la considèrera pas car le score d'une autre branche est déjà plus intéressant. Cela nous permet d'un peu plus optimiser le temps de calcul de notre stratégie minimax. Il suffit de passer une option à la fonction de la stratégie minimax pour spécifier si l'on souhaite utiliser l'élagage alpha-beta ou non.
+Toujours par souci de performance en terme de temps de calcul, nous avons implémenté un **élagage alpha-beta** qui permet d'ignorer des branches entières de l'arbre dès que l'on sait qu'un joueur ne la considèrera pas car le score d'une autre branche est déjà plus intéressant. Cela nous permet d'un peu plus optimiser le temps de calcul de notre stratégie minimax. Il suffit de passer une option à la fonction de la stratégie minimax pour spécifier si l'on souhaite utiliser l'élagage alpha-beta ou non.
 
 Enfin, la **fonction d'évaluation** utilisée pour attribuer un score aux feuilles de l'arbre est la suivante :
 $$ value = minimizing\_player\_distance - maximizing\_player\_distance $$
@@ -124,7 +124,7 @@ D'autres fonctions d'évaluation ont été considérées :
 - Pondérer le calcul : nous avons par exemple effectué des tests où minimizing\_player\_distance était multiplié par un coefficient comme 1.2 ou 1.5. Cela a pour effet d'accroitre l'importance de la distance entre l'adversaire et son objectif, le joueur va alors être plus agressif dans son utilisation des murs et tout faire pour ralentir la progression adverse.
 - Utiliser le nombre de murs restants dans le calcul : on peut aussi pondérer le calcul en fonction du nombre de murs restants pour inciter le joueur à poser ses murs s'il en a encore beaucoup en réserve.
 
-Un cas particulier dans notre fonction d'évaluation : celle-ci détecte une situation de défaite imminente du joueur (l'ennemi est sur le point d'atteindre son objectif) et attribue alors un score très négatif. De cette façon, nous poussons le joueur à agir pour éviter de perdre, il va alors être plus enclin à bloquer son adversaire avec des murs s'il lui en reste.
+Un cas particulier dans notre fonction d'évaluation : celle-ci détecte une situation de **défaite imminente** du joueur (l'ennemi est sur le point d'atteindre son objectif) et attribue alors un score très négatif. De cette façon, nous poussons le joueur à agir pour éviter de perdre, il va alors être plus enclin à bloquer son adversaire avec des murs s'il lui en reste.
 
 ### Minimax avec placements des murs autour de l'adversaire
 Nous avons implémenté une version modifiée de notre stratégie minimax afin d'expérimenter avec d'autres approches. Cette version de a stratégie reprend en grande partie le principe de la précédente, mais se différence de plusieurs façons.
@@ -141,6 +141,8 @@ Au début de la partie, les joueurs ont à la fois beaucoup de murs restants et 
 Mais à mesure que la partie progresse et que les joueurs posent des mur, la profondeur et le rayon sont réhaussés en fonction du pourcentage de murs déjà posés. Cela a pour effet de progressivement rendre la stratégie plus "intelligente" à mesure que le terrain se remplit de murs et que la partie est avancée.
 Ainsi, le joueur a plus de chance de prendre de meilleures décisions et de placer des murs à des endroits intéressants lorsque la partie se complexifie.
 Pourtant le temps de calcul n'augmente pas énormément, car le joueur a moins de murs à placer et une plus grande partie de la surface du plateau est déjà couverte de murs (donc des emplacements illégaux pour un mur potentiel).
+
+Nous avons imaginé d'autres stratégies minimax alternatives comme une stratégie qui considérerait une certains nombre des cases sur le chemin entre l'adversaire et son objectif, ce qui pourrait limiter le temps de calcul et permettre de se concentrer sur des cases ayant de fortes chance de bloquer la progression adverse. Cependant, nous n'avons pas eu le temps de l'implémenter.
 
 ### Fictitious play
 À chaque tour de jeu, le joueur qui adopte cette stratégie met à jour sa propre stratégie en se basant sur l'historique des coups joués jusqu'à présent, en maximisant son gain moyen attendu contre la distribution de probabilité supposée de son adversaire.
@@ -187,6 +189,31 @@ move_strat et fictitious sont respectivement à 28 et 32% de taux de victoire, e
 random_strat perd presque tous ses matchs, ce qui est attendu. 
 
 
+### Grande carte
+Sur notre machine le temps de calcul nous semblait trop long pour lancer une batterie de tests avec la stratégie minimax_strat_walls_around_opponent. Il est possible de réduire ce temps de calcul en diminuant le rayon de recherche de murs possibles autour de l'adversaire mais cela diminue grandement l'intérêt de cette stratégie, en particulier sur une carte plus grand où le rayon de recherche devrait être plus large pour mieux fonctionner.
+Nous avons donc lancé des tests avec toutes les stratégies sauf celle ci qui est de loin la plus lente à executer.
+
+|               | minimax_strat | adapt_strat | move_strat | fictitious | random_strat |
+|---------------|---------------|-------------|------------|------------|--------------|
+| minimax_strat |       0       |      8      |    10      |    10      |      10      |
+| adapt_strat   |       2       |      0      |    10      |    10      |      10      |
+| move_strat    |       0       |      0      |     0      |     7      |      10      |
+| fictitious    |       0       |      0      |     3      |     0      |      10      |
+| random_strat  |       0       |      0      |     0      |     0      |       0      |
+
+
+La stratégie minimax_strat a gagné 38 matchs sur 40 (95.00%)\
+La stratégie adapt_strat a gagné 32 matchs sur 40 (80.00%)\
+La stratégie move_strat a gagné 17 matchs sur 40 (42.50%)\
+La stratégie fictitious a gagné 13 matchs sur 40 (32.50%)\
+La stratégie random_strat a gagné 0 matchs sur 40 (0.00%)
+
+Sur la grande carte, la stratégie minimax domine avec un taux de victoire de 95%, elle gagne tous ses duels contre toutes les autres stratégies à l'exception d'adapt_strat qui parvient à arracher quelques victoires à minimax.
+
+adapt_strat se démarque sur cette carte avec 80% de taux de victoire (une augmentation en partie due à l'absence de défaites face à minimax_strat_walls_around_opponent).
+
+L'avantage qu'avait fictitious face à move_strat n'est plus sur cette carte, move_strat a l'avantage.
+
 
 ### Résultats des tournois
 
@@ -206,3 +233,17 @@ Toutefois, c'est bien minimax_strat_walls_around_opponent qui a remporté le plu
 adapt_strat est parvenue à remporter 11 tournois sur 100, cette stratégie arrive à remporter un tournoi lorsqu'elle arrive en finale contre minimax_strat, et comme nous l'avons vu dans l'analyse des duels, il arrive très rarement qu'elle l'emporte face à minimax_strat.
 
 Les autres stratégies n'ont remporté aucun tournoi, elles ne sont pas suffisemment performantes pour se hisser jusqu'en finale et en sortir gagnante.
+
+### Grande carte
+Nous avons lancé 50 tournois sur la grande carte :
+
+La stratégie minimax_strat a gagné 104 matchs sur 111 (93.69%) et 43 tournois sur 50 (86.00%)\
+La stratégie adapt_strat a gagné 57 matchs sur 100 (57.00%) et 7 tournois sur 50 (14.00%)\
+La stratégie move_strat a gagné 25 matchs sur 75 (33.33%) et 0 tournois sur 50 (0.00%)\
+La stratégie fictitious a gagné 14 matchs sur 64 (21.88%) et 0 tournois sur 50 (0.00%)\
+La stratégie random_strat a gagné 0 matchs sur 50 (0.00%) et 0 tournois sur 50 (0.00%)
+
+Comme les résultats des duels sur la grande carte le laissaient penser, la stratégie minimax_strat domine les tournois avec 93.69% de taux de victoires lors de ses matchs et 43 tournois remportés sur 50.
+
+
+La seule autre stratégie à remporter des tournois est sans surprise adapt_strat avec 7 tournois gagnés sur 50.

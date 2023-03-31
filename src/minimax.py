@@ -92,6 +92,7 @@ def get_best_move(board, player, depth, alpha_beta, walls_around_opponent):
             new_decision, new_coords = move
             if new_decision == "move" and old_decision == "move" and new_coords == old_coords:
                 eval -= 10
+
         scores.append(eval)
         if eval > best_eval:
             best_eval = eval
