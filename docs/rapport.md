@@ -184,7 +184,7 @@ adpat_strat a un taux de victoire respectable de 60%, ses défaites sont princip
 
 move_strat et fictitious sont respectivement à 28 et 32% de taux de victoire, elles gagnent systématiquement contre random_strat mais perdent toujours contre les stratégies minimax et adapt_strat. fictitious tend à gagner plus de duels face à move_strat, ce qui est compréhensible car move_strat ne pose jamais de murs et il suffit que fictitious en pose un pour prendre l'avantage.
 
-random_strat perd presque tous ses matchs, ce qui est attendu.
+random_strat perd presque tous ses matchs, ce qui est attendu. 
 
 
 
