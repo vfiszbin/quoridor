@@ -1,6 +1,7 @@
-
 # projet-quoridor
 Projet IA et Jeux 2022-2023, L3 Sorbonne Université
+
+**Rapport du projet : [docs/rapport.md](./docs/rapport.md)**
 
 ## Présentation générale du projet
 
