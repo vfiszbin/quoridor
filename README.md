@@ -4,6 +4,8 @@ An AI engine for the strategy board game Quoridor, featuring multiple competing 
 
 **Project report (French): [docs/rapport.md](./docs/rapport.md)**
 
+<img width="464" height="496" alt="Screenshot of the Pygame interface" src="https://github.com/user-attachments/assets/207b2e4b-2626-4c3b-9b2e-69dfaa903668" />
+
 ## AI Strategies & Core Features
 
 This project explores various AI techniques to create intelligent agents capable of playing Quoridor.
