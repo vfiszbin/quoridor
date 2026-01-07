@@ -26,7 +26,7 @@ To run a demo match between two AI agents with the Pygame graphical interface:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-username/projet-quoridor.git
+git clone https://github.com/vfiszbin/quoridor.git
 cd projet-quoridor
 
 # 2. Set up a virtual environment
